@@ -1,4 +1,4 @@
-# AI Video Templates · AI 自媒体固定风格视频模板库
+# Liu Video Skills · AI 自媒体视频剪辑技能库
 
 **录完一段磕绊口播，10 分钟自动出片——7 套旗舰级视觉皮肤 × 1 套代码化 Remotion 引擎 × 7 款可独立安装的 Agent Skill。**
 
@@ -7,7 +7,7 @@
 [![Python 3.10+](https://img.shields.io/badge/Audio%20Pipeline-Python%203.10%2B-10B981.svg)](pipeline/requirements.txt)
 [![Themes: 7](https://img.shields.io/badge/Themes-7%20Styles%20%2B%209%3A16%20%2B%203%3A4-F59E0B.svg)](docs/themes-gallery.md)
 
-[核心痛点与架构](#为什么做这个项目) · [7 套视觉模板实机图鉴](#7-套固定视觉模板实机总览) · [多端套壳效果](#一套母版全平台输出) · [一键安装 Skill](#一键安装任意风格-skill) · [完整图鉴](docs/themes-gallery.md) · [快速部署](docs/quickstart.md) · [Gitee 镜像](https://gitee.com/liu-liangsong/ai-video-templates)
+[核心痛点与架构](#为什么做这个项目) · [7 套视觉模板实机图鉴](#7-套固定视觉模板实机总览) · [多端套壳效果](#一套母版全平台输出) · [一键安装 Skill](#一键安装任意风格-skill) · [完整图鉴](docs/themes-gallery.md) · [快速部署](docs/quickstart.md) · [Gitee 镜像](https://gitee.com/liu-liangsong/liu-video-skills)
 
 ---
 
@@ -19,7 +19,7 @@
 2. **自己录口播难免说错、卡顿、重说**：一句话录了三遍才顺，传统剪辑软件里人工听打、删气口、对齐字幕动辄两三小时。
 3. **跨平台分发要重复剪好几遍**：B站/YouTube 要 16:9 横屏，抖音/小红书/视频号要 9:16 竖屏防遮挡，小红书还要单独做 3:4 封面。
 
-**AI Video Templates** 把整条工作流做成「**固定工程模板 + AI 导演编排**」：你只管录原始口播和丢入自己的截图/录屏，剩下的去重精剪、分镜对齐与多端渲染全部自动化完成。
+**Liu Video Skills** 把整条工作流做成「**固定工程模板 + AI 导演编排**」：你只管录原始口播和丢入自己的截图/录屏，剩下的去重精剪、分镜对齐与多端渲染全部自动化完成。
 
 ---
 
@@ -36,7 +36,7 @@
       ▼  阶段 2｜AI 场景编排（storyboard.json · 每 3~8 秒一个视觉节拍）
          └─ 5 大内置组件：开场 Hook / 3D 节点流 / 素材聚光灯展示 / 数据对比 / 章节转场
       │
-      ▼  阶段 3｜Remotion 4 × Blender Cycles × 电影声场 8.1 Studio Pro 统一引擎（7 套主题全量共享，仅主题配色不同）
+      ▼  阶段 3｜Remotion 4 × Blender Cycles × 电影声场 8.1 Studio Pro 统一引擎（7 套独立视觉设计系统 × 共享 8.1 多引擎内核：卡片形态、字体栈、对齐排版、背景几何、字幕条、转场节奏全面区分）
          ├─ 8.1 真光追 3D：`pipeline/gen_blender_3d.py --theme <theme>` 本地 4060 棱镜色散光追 B-Roll
          ├─ 8.1 无限画布 & 定向模糊：`InfiniteStageScene` 3D 连续运镜 + 视差玻璃碎片 + `whip-pan` / `match-zoom` SVG 运动模糊
          ├─ 8.1 电影声场 & NLE 导出：`CinematicAudioLayer` BGM 戏剧留白 + Riser / Sub-Drop + `export_nle.py` 达芬奇 FCPXML / 剪映草稿
@@ -121,8 +121,8 @@ pnpm render:cover
 
 ## 仓库同步与开源协议
 
-* **GitHub 主仓**：https://github.com/liuliangsong/ai-video-templates
-* **Gitee 镜像**：https://gitee.com/liu-liangsong/ai-video-templates
-* **Skill 集合主页**：[liu-agent-skills](https://github.com/liuliangsong/liu-agent-skills)
+* **GitHub 主仓**：https://github.com/liuliangsong/liu-video-skills
+* **Gitee 镜像**：https://gitee.com/liu-liangsong/liu-video-skills
+* **系统维护 Skill 集合**：[liu-agent-skills](https://github.com/liuliangsong/liu-agent-skills)
 
 本项目代码与模板采用 [MIT 许可证](LICENSE) 开源，欢迎 Fork 打造你自己的专属视觉频道模板。
