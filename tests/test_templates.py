@@ -1,4 +1,6 @@
 import json
+import py_compile
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -57,6 +59,23 @@ class TemplatesRepoTests(unittest.TestCase):
 
             res_pngs = list((s_dir / "resources").glob("*.png"))
             self.assertGreaterEqual(len(res_pngs), 2, f"Expected concept + render PNG in {slug}/resources")
+            for png in res_pngs:
+                self.assertGreater(png.stat().st_size, 10_000)
+
+            res_mp4s = list((s_dir / "resources").glob("demo_*.mp4"))
+            self.assertGreaterEqual(len(res_mp4s), 1, f"Expected 8.1 demo MP4 in {slug}/resources")
+            self.assertGreater(res_mp4s[0].stat().st_size, 100_000)
+
+            self.assertFalse((s_dir / "scripts" / "__pycache__").exists(), f"Stray __pycache__ in {slug}")
+            for pyf in (s_dir / "scripts").glob("*.py"):
+                py_compile.compile(str(pyf), doraise=True)
+
+            reqs = (s_dir / "scripts" / "requirements.txt").read_text(encoding="utf-8")
+            self.assertIn("transformers", reqs)
+            self.assertIn("pillow", reqs)
+
+            for match in re.findall(r"\]\((\./[^)]+)\)", text):
+                self.assertTrue((s_dir / match).exists(), f"Broken link {match} in {slug}/SKILL.md")
 
     def test_renders_and_concepts_present(self) -> None:
         renders = list((DOCS_DIR / "assets" / "renders").glob("*.png"))

@@ -52,15 +52,15 @@
 
 以下预览图**全部由本仓库 `studio/` Remotion 工程实机渲染导出**（并非静态概念图），所有组件只需在 `storyboard.json` 中修改一行 `"theme"` 字段即可全局无缝切换：
 
-| 方案 | 主题 ID & 对应 Skill | 视觉气质与核心配色 | 推荐平台与内容方向 | Remotion 实机渲染效果 |
+| 方案 | 主题 ID & 对应 Skill | 视觉气质与核心配色 | 推荐平台与 6 秒 8.1 Demo | Remotion 8.1 实机渲染效果 |
 | :---: | :--- | :--- | :--- | :---: |
-| **方案 1** | `linear-dark`<br>[`linear-dark-video`](skills/linear-dark-video/SKILL.md) | 深空渐变 `#0A0B0F` + 点阵网格 + 电光青 `#38BDF8` | **B站 / YouTube / X**<br>AI 工具链、工作流拆解 | ![Linear 深空微光实机渲染](docs/assets/renders/render_1_linear_dark.png) |
-| **方案 2** | `apple-light`<br>[`apple-light-video`](skills/apple-light-video/SKILL.md) | Apple 暖瓷白 `#F5F5F7` + 悬浮白卡 + 克莱因蓝 `#0066CC` | **小红书 / 视频号 / 抖音**<br>效率对比、工具实测 | ![Apple 暖瓷极简实机渲染](docs/assets/renders/render_2_apple_light.png) |
-| **方案 3** | `warm-graphite`<br>[`warm-graphite-video`](skills/warm-graphite-video/SKILL.md) | 暖哑光石墨 `#141413` + 象牙白字 + 香槟琥珀 `#F59E0B` | **B站 / YouTube / 视频号**<br>深度评论、商业观察 | ![暖炭编辑部琥珀实机渲染](docs/assets/renders/render_3_warm_graphite.png) |
-| **方案 5** | `ivory-editorial`<br>[`ivory-editorial-video`](skills/ivory-editorial-video/SKILL.md) | 暖米白方格纸 `#FAF8F3` + 1px 黑框 + 朱砂红 `#E14D2A` | **小红书 / B站 / YouTube**<br>方法论拆解、图文同步 | ![瑞士纸感杂志实机渲染](docs/assets/renders/render_5_ivory_editorial.png) |
-| **方案 6** | `monochrome-vercel`<br>[`monochrome-vercel-video`](skills/monochrome-vercel-video/SKILL.md) | 纯黑 `#000000` + 十字网格 `+` + 信号红 `#EF4444` | **抖音 / X / B站**<br>强对比结论、短平快观点 | ![Vercel 极致黑白实机渲染](docs/assets/renders/render_6_monochrome_vercel.png) |
-| **方案 7** | `vision-glass` *(旗舰默认)*<br>[`vision-glass-video`](skills/vision-glass-video/SKILL.md) | 柔光雾感渐变 `#EEF2F9` + 液态毛玻璃 + 宝石蓝 `#2563EB` | **全平台通吃（强烈推荐）**<br>轻盈通透、高级感极强 | ![VisionOS 液态玻璃实机渲染](docs/assets/renders/render_7_vision_glass.png) |
-| **方案 8** | `emerald-lab`<br>[`emerald-lab-video`](skills/emerald-lab-video/SKILL.md) | 深墨绿 `#080D0B` + 蓝图网格 + 薄荷翡翠 `#34D399` | **B站 / YouTube / X**<br>Agent 实战、开发硬核科普 | ![翡翠极客实验室实机渲染](docs/assets/renders/render_8_emerald_lab.png) |
+| **方案 1** | `linear-dark`<br>[`linear-dark-video`](skills/linear-dark-video/SKILL.md) | 深空渐变 `#0A0B0F` + 点阵网格 + 电光青 `#38BDF8` | **B站 / YouTube / X**<br>[观看 6 秒 Demo](docs/assets/demos/demo_1_linear_dark.mp4) | ![Linear 深空微光实机渲染](docs/assets/renders/render_1_linear_dark.png) |
+| **方案 2** | `apple-light`<br>[`apple-light-video`](skills/apple-light-video/SKILL.md) | Apple 暖瓷白 `#F5F5F7` + 悬浮白卡 + 克莱因蓝 `#0066CC` | **小红书 / 视频号 / 抖音**<br>[观看 6 秒 Demo](docs/assets/demos/demo_2_apple_light.mp4) | ![Apple 暖瓷极简实机渲染](docs/assets/renders/render_2_apple_light.png) |
+| **方案 3** | `warm-graphite`<br>[`warm-graphite-video`](skills/warm-graphite-video/SKILL.md) | 暖哑光石墨 `#141413` + 象牙白字 + 香槟琥珀 `#F59E0B` | **B站 / YouTube / 视频号**<br>[观看 6 秒 Demo](docs/assets/demos/demo_3_warm_graphite.mp4) | ![暖炭编辑部琥珀实机渲染](docs/assets/renders/render_3_warm_graphite.png) |
+| **方案 5** | `ivory-editorial`<br>[`ivory-editorial-video`](skills/ivory-editorial-video/SKILL.md) | 暖米白方格纸 `#FAF8F3` + 1px 黑框 + 朱砂红 `#E14D2A` | **小红书 / B站 / YouTube**<br>[观看 6 秒 Demo](docs/assets/demos/demo_5_ivory_editorial.mp4) | ![瑞士纸感杂志实机渲染](docs/assets/renders/render_5_ivory_editorial.png) |
+| **方案 6** | `monochrome-vercel`<br>[`monochrome-vercel-video`](skills/monochrome-vercel-video/SKILL.md) | 纯黑 `#000000` + 十字网格 `+` + 信号红 `#EF4444` | **抖音 / X / B站**<br>[观看 6 秒 Demo](docs/assets/demos/demo_6_monochrome_vercel.mp4) | ![Vercel 极致黑白实机渲染](docs/assets/renders/render_6_monochrome_vercel.png) |
+| **方案 7** | `vision-glass` *(旗舰默认)*<br>[`vision-glass-video`](skills/vision-glass-video/SKILL.md) | 柔光雾感渐变 `#EEF2F9` + 液态毛玻璃 + 宝石蓝 `#2563EB` | **全平台通吃（强烈推荐）**<br>[观看 6 秒 Demo](docs/assets/demos/demo_7_vision_glass.mp4) | ![VisionOS 液态玻璃实机渲染](docs/assets/renders/render_7_vision_glass.png) |
+| **方案 8** | `emerald-lab`<br>[`emerald-lab-video`](skills/emerald-lab-video/SKILL.md) | 深墨绿 `#080D0B` + 蓝图网格 + 薄荷翡翠 `#34D399` | **B站 / YouTube / X**<br>[观看 6 秒 Demo](docs/assets/demos/demo_8_emerald_lab.mp4) | ![翡翠极客实验室实机渲染](docs/assets/renders/render_8_emerald_lab.png) |
 
 > 想看「**原始设计概念图 vs Remotion 实机渲染图**」逐套对比及完整 HEX 设计 Token，请查看 👉 [完整视觉图鉴（themes-gallery.md）](docs/themes-gallery.md)。
 
