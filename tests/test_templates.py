@@ -1,0 +1,86 @@
+import json
+import sys
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+SKILLS_DIR = REPO_ROOT / "skills"
+PIPELINE_DIR = REPO_ROOT / "pipeline"
+STUDIO_DIR = REPO_ROOT / "studio"
+DOCS_DIR = REPO_ROOT / "docs"
+
+sys.path.insert(0, str(PIPELINE_DIR))
+import cut_audio  # noqa: E402
+
+EXPECTED_SKILLS = {
+    "linear-dark-video": "linear-dark",
+    "apple-light-video": "apple-light",
+    "warm-graphite-video": "warm-graphite",
+    "ivory-editorial-video": "ivory-editorial",
+    "monochrome-vercel-video": "monochrome-vercel",
+    "vision-glass-video": "vision-glass",
+    "emerald-lab-video": "emerald-lab",
+}
+
+
+class TemplatesRepoTests(unittest.TestCase):
+    def test_all_seven_skills_complete(self) -> None:
+        for slug, theme_id in EXPECTED_SKILLS.items():
+            s_dir = SKILLS_DIR / slug
+            skill_md = s_dir / "SKILL.md"
+            self.assertTrue(skill_md.is_file(), f"Missing SKILL.md for {slug}")
+            text = skill_md.read_text(encoding="utf-8")
+            self.assertTrue(text.startswith("---\n"), f"Frontmatter missing in {slug}")
+            self.assertIn(f"name: {slug}", text)
+            self.assertIn(theme_id, text)
+
+            for rel in [
+                "scripts/transcribe.py",
+                "scripts/cut_audio.py",
+                "scripts/requirements.txt",
+                "references/design-tokens.md",
+                "references/storyboard-schema.md",
+            ]:
+                p = s_dir / rel
+                self.assertTrue(p.is_file(), f"Missing {rel} in {slug}")
+                self.assertGreater(p.stat().st_size, 0)
+
+            res_pngs = list((s_dir / "resources").glob("*.png"))
+            self.assertGreaterEqual(len(res_pngs), 2, f"Expected concept + render PNG in {slug}/resources")
+
+    def test_renders_and_concepts_present(self) -> None:
+        renders = list((DOCS_DIR / "assets" / "renders").glob("*.png"))
+        concepts = list((DOCS_DIR / "assets" / "concepts").glob("*.png"))
+        self.assertGreaterEqual(len(renders), 10)
+        self.assertGreaterEqual(len(concepts), 8)
+
+    def test_studio_themes_and_demo_storyboard(self) -> None:
+        themes_ts = (STUDIO_DIR / "src" / "theme" / "themes.ts").read_text(encoding="utf-8")
+        for theme_id in EXPECTED_SKILLS.values():
+            self.assertIn(f"'{theme_id}'", themes_ts)
+
+        demo = json.loads((STUDIO_DIR / "src" / "data" / "demo-storyboard.json").read_text(encoding="utf-8"))
+        self.assertIn("meta", demo)
+        self.assertIn("scenes", demo)
+        self.assertIn("captions", demo)
+
+    def test_cut_audio_logic(self) -> None:
+        transcript = {
+            "duration": 5.0,
+            "segments": [
+                {"id": 0, "start": 0.2, "end": 1.2, "text": "废遍", "words": []},
+                {"id": 1, "start": 1.5, "end": 2.8, "text": "保留第一句", "words": []},
+                {"id": 2, "start": 3.0, "end": 4.2, "text": "保留第二句", "words": []},
+            ],
+        }
+        edl = {"keep_segment_ids": [1, 2]}
+        segs = cut_audio.resolve_keep_items(edl, transcript, duration=5.0, pad_sec=0.05)
+        self.assertEqual(len(segs), 2)
+        flt, timeline = cut_audio.build_ffmpeg_filter(segs, crossfade_sec=0.02, denoise=True)
+        self.assertIn("acrossfade", flt)
+        self.assertIn("loudnorm", flt)
+        self.assertEqual(len(timeline), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
