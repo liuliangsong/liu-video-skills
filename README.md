@@ -36,11 +36,11 @@
       ▼  阶段 2｜AI 场景编排（storyboard.json · 每 3~8 秒一个视觉节拍）
          └─ 5 大内置组件：开场 Hook / 3D 节点流 / 素材聚光灯展示 / 数据对比 / 章节转场
       │
-      ▼  阶段 3｜Remotion 4 多主题 7.0 纯浅色多引擎电影管线（P0+P1+P2+P3 全打通）
-         ├─ P0：GLSL 流体丝绸 Shader + Three.js 物理光学玻璃 + SplitTextReveal 逐词遮罩动效
-         ├─ P1：Screen-Studio 3D 倾斜窗口 + 2.1x 立体抽离放大镜（Loupe）+ 贝塞尔残影光标
-         ├─ P2：RTX GPU Depth Anything V2 2.5D 视差着色器 + matter-js 刚体物理碰撞桌面整理
-         ├─ P3：@remotion/rive 状态机矢量组件 + <OffthreadVideo> AI 动态视频底片槽位 + Playwright 录屏追焦
+      ▼  阶段 3｜Remotion 4 × Blender Cycles × 电影声场 8.1 Studio Pro 统一引擎（7 套主题全量共享，仅主题配色不同）
+         ├─ 8.1 真光追 3D：`pipeline/gen_blender_3d.py --theme <theme>` 本地 4060 棱镜色散光追 B-Roll
+         ├─ 8.1 无限画布 & 定向模糊：`InfiniteStageScene` 3D 连续运镜 + 视差玻璃碎片 + `whip-pan` / `match-zoom` SVG 运动模糊
+         ├─ 8.1 电影声场 & NLE 导出：`CinematicAudioLayer` BGM 戏剧留白 + Riser / Sub-Drop + `export_nle.py` 达芬奇 FCPXML / 剪映草稿
+         ├─ 7.0 核心特效：7 主题适配 GLSL `LiquidSilkShader` + Three.js 光学玻璃 + `SplitTextReveal` + 3D 放大镜 + 2.5D 景深视差 + `matter-js` + `@remotion/rive`
          ├─ Master16x9 (1920×1080)  ──▶ B站 / YouTube / X (Twitter)
          ├─ Vertical9x16 (1080×1920)──▶ 抖音 / 小红书 / 视频号（全画幅满屏排版 + 安全区避让）
          └─ Cover3x4 (1080×1440)    ──▶ 小红书 / 抖音高颜值统一封面
