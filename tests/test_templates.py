@@ -1,5 +1,4 @@
 import json
-import py_compile
 import re
 import sys
 import unittest
@@ -11,6 +10,7 @@ PIPELINE_DIR = REPO_ROOT / "pipeline"
 STUDIO_DIR = REPO_ROOT / "studio"
 DOCS_DIR = REPO_ROOT / "docs"
 
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(PIPELINE_DIR))
 import cut_audio  # noqa: E402
 import setup_env  # noqa: E402
@@ -68,7 +68,7 @@ class TemplatesRepoTests(unittest.TestCase):
 
             self.assertFalse((s_dir / "scripts" / "__pycache__").exists(), f"Stray __pycache__ in {slug}")
             for pyf in (s_dir / "scripts").glob("*.py"):
-                py_compile.compile(str(pyf), doraise=True)
+                compile(pyf.read_text(encoding="utf-8"), str(pyf), "exec")
 
             reqs = (s_dir / "scripts" / "requirements.txt").read_text(encoding="utf-8")
             self.assertIn("transformers", reqs)
