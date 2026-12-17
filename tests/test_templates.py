@@ -65,17 +65,24 @@ class TemplatesRepoTests(unittest.TestCase):
             self.assertIn(f"'{theme_id}'", themes_ts)
 
         pkg = json.loads((STUDIO_DIR / "package.json").read_text(encoding="utf-8"))
-        self.assertIn("@remotion/lottie", pkg.get("dependencies", {}))
-        for rel_v4 in [
+        for dep in ["@remotion/lottie", "@remotion/light-leaks", "@remotion/three", "roughjs"]:
+            self.assertIn(dep, pkg.get("dependencies", {}))
+        for rel_v5 in [
             "src/components/LottieBadge.tsx",
             "src/components/VoiceVisualizer.tsx",
             "src/components/VoiceCalloutOverlay.tsx",
             "src/components/SceneTimingContext.tsx",
+            "src/components/RoughAnnotation.tsx",
+            "src/components/SparkBurst.tsx",
+            "src/components/ThreeHeroAccent.tsx",
+            "src/utils/transitions.tsx",
             "src/components/scenes/CardCarouselScene.tsx",
             "src/assets/lottie/checkmark.json",
             "src/assets/lottie/alert-triangle.json",
         ]:
-            self.assertTrue((STUDIO_DIR / rel_v4).is_file(), f"Missing 4.0 artifact: {rel_v4}")
+            self.assertTrue((STUDIO_DIR / rel_v5).is_file(), f"Missing 5.0 artifact: {rel_v5}")
+        for script_name in ["record_browser.py", "capture_window.py"]:
+            self.assertTrue((PIPELINE_DIR / script_name).is_file(), f"Missing pipeline script: {script_name}")
 
         demo = json.loads((STUDIO_DIR / "src" / "data" / "demo-storyboard.json").read_text(encoding="utf-8"))
         self.assertIn("meta", demo)
