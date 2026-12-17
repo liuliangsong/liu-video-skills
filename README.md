@@ -52,15 +52,15 @@
 
 以下预览图**全部由本仓库 `studio/` Remotion 工程实机渲染导出**（并非静态概念图），所有组件只需在 `storyboard.json` 中修改一行 `"theme"` 字段即可全局无缝切换：
 
-| 方案 | 主题 ID & 对应 Skill | 视觉气质与核心配色 | 推荐平台与 6 秒 8.1 Demo | Remotion 8.1 实机渲染效果 |
-| :---: | :--- | :--- | :--- | :---: |
-| **方案 1** | `linear-dark`<br>[`linear-dark-video`](skills/linear-dark-video/SKILL.md) | 深空渐变 `#0A0B0F` + 点阵网格 + 电光青 `#38BDF8` | **B站 / YouTube / X**<br>[观看 6 秒 Demo](docs/assets/demos/demo_1_linear_dark.mp4) | ![Linear 深空微光实机渲染](docs/assets/renders/render_1_linear_dark.png) |
-| **方案 2** | `apple-light`<br>[`apple-light-video`](skills/apple-light-video/SKILL.md) | Apple 暖瓷白 `#F5F5F7` + 悬浮白卡 + 克莱因蓝 `#0066CC` | **小红书 / 视频号 / 抖音**<br>[观看 6 秒 Demo](docs/assets/demos/demo_2_apple_light.mp4) | ![Apple 暖瓷极简实机渲染](docs/assets/renders/render_2_apple_light.png) |
-| **方案 3** | `warm-graphite`<br>[`warm-graphite-video`](skills/warm-graphite-video/SKILL.md) | 暖哑光石墨 `#141413` + 象牙白字 + 香槟琥珀 `#F59E0B` | **B站 / YouTube / 视频号**<br>[观看 6 秒 Demo](docs/assets/demos/demo_3_warm_graphite.mp4) | ![暖炭编辑部琥珀实机渲染](docs/assets/renders/render_3_warm_graphite.png) |
-| **方案 5** | `ivory-editorial`<br>[`ivory-editorial-video`](skills/ivory-editorial-video/SKILL.md) | 暖米白方格纸 `#FAF8F3` + 1px 黑框 + 朱砂红 `#E14D2A` | **小红书 / B站 / YouTube**<br>[观看 6 秒 Demo](docs/assets/demos/demo_5_ivory_editorial.mp4) | ![瑞士纸感杂志实机渲染](docs/assets/renders/render_5_ivory_editorial.png) |
-| **方案 6** | `monochrome-vercel`<br>[`monochrome-vercel-video`](skills/monochrome-vercel-video/SKILL.md) | 纯黑 `#000000` + 十字网格 `+` + 信号红 `#EF4444` | **抖音 / X / B站**<br>[观看 6 秒 Demo](docs/assets/demos/demo_6_monochrome_vercel.mp4) | ![Vercel 极致黑白实机渲染](docs/assets/renders/render_6_monochrome_vercel.png) |
-| **方案 7** | `vision-glass` *(旗舰默认)*<br>[`vision-glass-video`](skills/vision-glass-video/SKILL.md) | 柔光雾感渐变 `#EEF2F9` + 液态毛玻璃 + 宝石蓝 `#2563EB` | **全平台通吃（强烈推荐）**<br>[观看 6 秒 Demo](docs/assets/demos/demo_7_vision_glass.mp4) | ![VisionOS 液态玻璃实机渲染](docs/assets/renders/render_7_vision_glass.png) |
-| **方案 8** | `emerald-lab`<br>[`emerald-lab-video`](skills/emerald-lab-video/SKILL.md) | 深墨绿 `#080D0B` + 蓝图网格 + 薄荷翡翠 `#34D399` | **B站 / YouTube / X**<br>[观看 6 秒 Demo](docs/assets/demos/demo_8_emerald_lab.mp4) | ![翡翠极客实验室实机渲染](docs/assets/renders/render_8_emerald_lab.png) |
+| 方案 | 主题 ID & 对应 Skill | 视觉气质与资源链接 | 8.1 动态 GIF 演示（原地自动播放） |
+| :---: | :--- | :--- | :---: |
+| **方案 1** | `linear-dark`<br>[`linear-dark-video`](skills/linear-dark-video/SKILL.md) | 深空渐变 `#0A0B0F` + 点阵 + 电光青 `#38BDF8`<br>**B站 / YouTube** · [高清静图](docs/assets/renders/render_1_linear_dark.png) · [6s有声MP4](docs/assets/demos/demo_1_linear_dark.mp4) | ![Linear 深空动态演示](docs/assets/demos/demo_1_linear_dark.gif) |
+| **方案 2** | `apple-light`<br>[`apple-light-video`](skills/apple-light-video/SKILL.md) | Apple 暖瓷白 `#F5F5F7` + 悬浮白卡 + 克莱因蓝<br>**小红书 / 抖音** · [高清静图](docs/assets/renders/render_2_apple_light.png) · [6s有声MP4](docs/assets/demos/demo_2_apple_light.mp4) | ![Apple 暖瓷动态演示](docs/assets/demos/demo_2_apple_light.gif) |
+| **方案 3** | `warm-graphite`<br>[`warm-graphite-video`](skills/warm-graphite-video/SKILL.md) | 暖哑光石墨 `#141413` + 象牙白 + 香槟琥珀<br>**深度长评** · [高清静图](docs/assets/renders/render_3_warm_graphite.png) · [6s有声MP4](docs/assets/demos/demo_3_warm_graphite.mp4) | ![暖炭琥珀动态演示](docs/assets/demos/demo_3_warm_graphite.gif) |
+| **方案 5** | `ivory-editorial`<br>[`ivory-editorial-video`](skills/ivory-editorial-video/SKILL.md) | 暖米白方格纸 `#FAF8F3` + 朱砂红 `#E14D2A`<br>**小红书科普** · [高清静图](docs/assets/renders/render_5_ivory_editorial.png) · [6s有声MP4](docs/assets/demos/demo_5_ivory_editorial.mp4) | ![瑞士纸感动态演示](docs/assets/demos/demo_5_ivory_editorial.gif) |
+| **方案 6** | `monochrome-vercel`<br>[`monochrome-vercel-video`](skills/monochrome-vercel-video/SKILL.md) | 纯黑 `#000000` + 十字网格 `+` + 信号红 `#EF4444`<br>**抖音 / X** · [高清静图](docs/assets/renders/render_6_monochrome_vercel.png) · [6s有声MP4](docs/assets/demos/demo_6_monochrome_vercel.mp4) | ![Vercel 黑白动态演示](docs/assets/demos/demo_6_monochrome_vercel.gif) |
+| **方案 7** | `vision-glass` *(旗舰默认)*<br>[`vision-glass-video`](skills/vision-glass-video/SKILL.md) | 柔光雾感 `#EEF2F9` + 液态玻璃 + 宝石蓝 `#2563EB`<br>**全平台推荐** · [高清静图](docs/assets/renders/render_7_vision_glass.png) · [6s有声MP4](docs/assets/demos/demo_7_vision_glass.mp4) | ![VisionOS 液态玻璃动态演示](docs/assets/demos/demo_7_vision_glass.gif) |
+| **方案 8** | `emerald-lab`<br>[`emerald-lab-video`](skills/emerald-lab-video/SKILL.md) | 深墨绿 `#080D0B` + 蓝图网格 + 薄荷翡翠 `#34D399`<br>**Agent 实战** · [高清静图](docs/assets/renders/render_8_emerald_lab.png) · [6s有声MP4](docs/assets/demos/demo_8_emerald_lab.mp4) | ![翡翠实验室动态演示](docs/assets/demos/demo_8_emerald_lab.gif) |
 
 > 想看「**原始设计概念图 vs Remotion 实机渲染图**」逐套对比及完整 HEX 设计 Token，请查看 👉 [完整视觉图鉴（themes-gallery.md）](docs/themes-gallery.md)。
 
@@ -70,9 +70,9 @@
 
 只需写一份分镜数据，**方案 4（9:16 竖屏套壳安全区规范）** 会自动把 16:9 主舞台居中嵌入竖屏画框，上方放置双行钩子大标题，字幕独立置于舞台正下方，彻底避开抖音/小红书右侧点赞栏与底部文案区遮挡；同时自动生成 3:4 封面图：
 
-| 方案 7 · 9:16 竖屏套壳 | 方案 1 · 9:16 暗黑竖屏套壳 | 方案 7 · 3:4 小红书封面 |
+| 方案 7 · 9:16 竖屏动态演示 | 方案 1 · 9:16 暗黑动态演示 | 方案 7 · 3:4 小红书封面 |
 | :---: | :---: | :---: |
-| ![VisionGlass 9:16 实机渲染](docs/assets/renders/render_vertical_9x16.png) | ![Linear Dark 9:16 实机渲染](docs/assets/renders/render_vertical_dark_9x16.png) | ![VisionGlass 3:4 封面实机渲染](docs/assets/renders/render_cover_3x4.png) |
+| ![VisionGlass 9:16 动态演示](docs/assets/demos/demo_7_vision_glass.gif) | ![Linear Dark 9:16 动态演示](docs/assets/demos/demo_1_linear_dark.gif) | ![VisionGlass 3:4 封面实机渲染](docs/assets/renders/render_cover_3x4.png) |
 
 ---
 

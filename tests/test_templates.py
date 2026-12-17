@@ -66,6 +66,11 @@ class TemplatesRepoTests(unittest.TestCase):
             self.assertGreaterEqual(len(res_mp4s), 1, f"Expected 8.1 demo MP4 in {slug}/resources")
             self.assertGreater(res_mp4s[0].stat().st_size, 100_000)
 
+            res_gifs = list((s_dir / "resources").glob("demo_*.gif"))
+            self.assertGreaterEqual(len(res_gifs), 1, f"Expected 8.1 demo GIF in {slug}/resources")
+            self.assertGreater(res_gifs[0].stat().st_size, 50_000)
+            self.assertLess(res_gifs[0].stat().st_size, 4_500_000)
+
             self.assertFalse((s_dir / "scripts" / "__pycache__").exists(), f"Stray __pycache__ in {slug}")
             for pyf in (s_dir / "scripts").glob("*.py"):
                 compile(pyf.read_text(encoding="utf-8"), str(pyf), "exec")
