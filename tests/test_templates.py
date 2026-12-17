@@ -65,9 +65,9 @@ class TemplatesRepoTests(unittest.TestCase):
             self.assertIn(f"'{theme_id}'", themes_ts)
 
         pkg = json.loads((STUDIO_DIR / "package.json").read_text(encoding="utf-8"))
-        for dep in ["@remotion/lottie", "@remotion/light-leaks", "@remotion/three", "roughjs"]:
+        for dep in ["@remotion/lottie", "@remotion/light-leaks", "@remotion/three", "@remotion/rive", "roughjs", "matter-js"]:
             self.assertIn(dep, pkg.get("dependencies", {}))
-        for rel_v6 in [
+        for rel_v7 in [
             "src/components/LottieBadge.tsx",
             "src/components/VoiceVisualizer.tsx",
             "src/components/VoiceCalloutOverlay.tsx",
@@ -76,14 +76,18 @@ class TemplatesRepoTests(unittest.TestCase):
             "src/components/RoughAnnotation.tsx",
             "src/components/SparkBurst.tsx",
             "src/components/ThreeHeroAccent.tsx",
+            "src/components/LiquidSilkShader.tsx",
+            "src/components/SplitTextReveal.tsx",
+            "src/components/DepthParallaxPlate.tsx",
+            "src/components/RiveBadge.tsx",
             "src/utils/transitions.tsx",
             "src/components/scenes/CardCarouselScene.tsx",
             "src/components/scenes/VisualStoryScene.tsx",
             "src/assets/lottie/checkmark.json",
             "src/assets/lottie/alert-triangle.json",
         ]:
-            self.assertTrue((STUDIO_DIR / rel_v6).is_file(), f"Missing 6.0 artifact: {rel_v6}")
-        for script_name in ["record_browser.py", "capture_window.py"]:
+            self.assertTrue((STUDIO_DIR / rel_v7).is_file(), f"Missing 7.0 artifact: {rel_v7}")
+        for script_name in ["record_browser.py", "capture_window.py", "gen_depth.py"]:
             self.assertTrue((PIPELINE_DIR / script_name).is_file(), f"Missing pipeline script: {script_name}")
 
         demo = json.loads((STUDIO_DIR / "src" / "data" / "demo-storyboard.json").read_text(encoding="utf-8"))

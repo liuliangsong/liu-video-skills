@@ -36,11 +36,11 @@
       ▼  阶段 2｜AI 场景编排（storyboard.json · 每 3~8 秒一个视觉节拍）
          └─ 5 大内置组件：开场 Hook / 3D 节点流 / 素材聚光灯展示 / 数据对比 / 章节转场
       │
-      ▼  阶段 3｜Remotion 4 多主题 6.0 原生全屏电影引擎 + 自动录屏追焦（7 套皮肤）
-         ├─ Vertical9x16 原生 1080×1920 满屏响应式引擎 + Light/Midnight/Crimson 明暗切换节奏
-         ├─ VisualStoryScene（3D 视觉底图 + Ken Burns + 触发点亮卡片）+ 零留白交互对比/步骤时间轴
-         ├─ @remotion/three + @remotion/light-leaks + Rough.js 手绘高光 + SparkBurst + zoom-whip/cube/flip
-         ├─ Playwright record_browser.py 自动录屏网页流程并导出 DOM 坐标生成 Screen-Studio 追焦
+      ▼  阶段 3｜Remotion 4 多主题 7.0 纯浅色多引擎电影管线（P0+P1+P2+P3 全打通）
+         ├─ P0：GLSL 流体丝绸 Shader + Three.js 物理光学玻璃 + SplitTextReveal 逐词遮罩动效
+         ├─ P1：Screen-Studio 3D 倾斜窗口 + 2.1x 立体抽离放大镜（Loupe）+ 贝塞尔残影光标
+         ├─ P2：RTX GPU Depth Anything V2 2.5D 视差着色器 + matter-js 刚体物理碰撞桌面整理
+         ├─ P3：@remotion/rive 状态机矢量组件 + <OffthreadVideo> AI 动态视频底片槽位 + Playwright 录屏追焦
          ├─ Master16x9 (1920×1080)  ──▶ B站 / YouTube / X (Twitter)
          ├─ Vertical9x16 (1080×1920)──▶ 抖音 / 小红书 / 视频号（全画幅满屏排版 + 安全区避让）
          └─ Cover3x4 (1080×1440)    ──▶ 小红书 / 抖音高颜值统一封面
