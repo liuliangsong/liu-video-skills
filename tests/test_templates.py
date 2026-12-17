@@ -11,6 +11,7 @@ DOCS_DIR = REPO_ROOT / "docs"
 
 sys.path.insert(0, str(PIPELINE_DIR))
 import cut_audio  # noqa: E402
+import setup_env  # noqa: E402
 
 EXPECTED_SKILLS = {
     "linear-dark-video": "linear-dark",
@@ -32,14 +33,18 @@ class TemplatesRepoTests(unittest.TestCase):
             text = skill_md.read_text(encoding="utf-8")
             self.assertTrue(text.startswith("---\n"), f"Frontmatter missing in {slug}")
             self.assertIn(f"name: {slug}", text)
+            self.assertIn("setup_env.py", text)
             self.assertIn(theme_id, text)
 
             for rel in [
+                "scripts/setup_env.py",
                 "scripts/transcribe.py",
                 "scripts/cut_audio.py",
                 "scripts/requirements.txt",
                 "references/design-tokens.md",
                 "references/storyboard-schema.md",
+                "templates/studio/package.json",
+                "templates/studio/src/Root.tsx",
             ]:
                 p = s_dir / rel
                 self.assertTrue(p.is_file(), f"Missing {rel} in {slug}")
@@ -63,6 +68,20 @@ class TemplatesRepoTests(unittest.TestCase):
         self.assertIn("meta", demo)
         self.assertIn("scenes", demo)
         self.assertIn("captions", demo)
+
+    def test_setup_env_device_routing_and_detect(self) -> None:
+        cuda_plan = setup_env.resolve_device_plan({"present": True, "name": "RTX 4060"}, "auto")
+        self.assertEqual(cuda_plan["device"], "cuda")
+        self.assertEqual(cuda_plan["compute_type"], "float16")
+
+        cpu_plan = setup_env.resolve_device_plan({"present": False, "name": None}, "auto")
+        self.assertEqual(cpu_plan["device"], "cpu")
+        self.assertEqual(cpu_plan["compute_type"], "int8")
+
+        report = setup_env.detect_environment(REPO_ROOT)
+        self.assertIn("ready", report)
+        self.assertIn("missing", report)
+        self.assertTrue(report["studio"]["template_present"])
 
     def test_cut_audio_logic(self) -> None:
         transcript = {

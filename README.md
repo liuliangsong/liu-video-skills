@@ -74,7 +74,9 @@
 
 ## 一键安装任意风格 Skill
 
-本仓库内置 **7 款可独立安装的 Agent Skill**（每款均自带音频精剪脚本、设计 Token、JSON 协议与参考图，支持 Claude Code、Codex、Cursor、Antigravity 等客户端）：
+本仓库内置 **7 款开箱即用、可独立安装的 Agent Skill**——每款均自带 **Step 0 环境自动体检脚本（`setup_env.py`）**、音频精剪脚本、完整 Remotion 模板源码与设计参考图：
+* **有 NVIDIA 显卡（如 RTX 4060）**：AI 自动提示并一键安装 PyTorch CUDA + `faster-whisper`（秒级 GPU 转写）；
+* **无独显 / Mac 轻薄本**：自动分流为轻量 CPU `int8` 模式（仅约 250MB，无需白下 2.6GB CUDA 依赖），并自动初始化 Remotion 工程。
 
 ```sh
 # 方案 7（旗舰默认）：Apple VisionOS 空间液态玻璃

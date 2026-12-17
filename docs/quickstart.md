@@ -4,7 +4,19 @@
 
 ---
 
-## 一、环境准备
+## 一、环境准备（支持一键自动体检与安装）
+
+本仓库提供纯 Python 标准库编写的 `pipeline/setup_env.py`（已同步内置到全部 7 个 Skill 的 `scripts/` 中），可自动检测系统与显卡并分流安装：
+
+```powershell
+# 1. 只读体检（自动识别是否有 NVIDIA 显卡、FFmpeg、Node.js 与 Python 环境）
+python .\pipeline\setup_env.py --check --workspace . --json
+
+# 2. 一键自动补齐缺失环境（有 N 卡装 CUDA 加速版，无独显自动切轻量 CPU 版）
+python .\pipeline\setup_env.py --install --workspace .
+```
+
+如需纯手动分步安装，也可按以下三步操作：
 
 ### 1. 基础运行依赖
 * **Node.js 20+** 与 **pnpm**（用于 Remotion 4 渲染）
