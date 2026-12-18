@@ -1,4 +1,4 @@
-"""Local RTX 4060 ComfyUI client & auto-runner for theme-matched editorial illustrations."""
+"""Local RTX 4060 ComfyUI client & auto-runner (Z-Image-Turbo GGUF + auto cutout)."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
-import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
@@ -17,18 +17,70 @@ from typing import Any
 
 
 THEME_ART_DIRECTIONS: dict[str, str] = {
-    "linear-dark": "dark obsidian cosmos background #0A0B0F, electric cyan rim glow #38BDF8, deep indigo glass, minimal studio product photography",
-    "apple-light": "pure warm porcelain white studio #F5F5F7, Klein blue accent #0066CC, clean minimalist Apple Keynote industrial illustration, soft shadows",
-    "warm-graphite": "warm matte charcoal studio #141413, champagne amber rim light #F59E0B, magazine editorial photography, shallow depth of field",
-    "ivory-editorial": "Swiss ivory paper texture #FAF8F3, vermilion ink accent #E14D2A, flat architectural vector-inspired editorial poster art",
-    "monochrome-vercel": "pitch black #000000, razor sharp monochrome white contrast, signal red highlight #EF4444, high-contrast minimalist editorial art",
-    "vision-glass": "Apple VisionOS pure-light frost glass, pastel periwinkle #EEF2F9, refractive crystal panels, sapphire glow #2563EB, airy soft studio light",
-    "emerald-lab": "deep blueprint emerald #080D0B, mint neon lines #34D399, futuristic cyber hardware lab illustration, crisp dark backdrop",
+    "linear-dark": (
+        "dark obsidian space background #0A0B0F, electric cyan rim glow #38BDF8, "
+        "translucent deep indigo glass geometry, minimal industrial design lighting"
+    ),
+    "apple-light": (
+        "warm porcelain white studio #F5F5F7, Klein blue accent #0066CC, "
+        "clean minimalist industrial hardware illustration, soft diffused shadows"
+    ),
+    "warm-graphite": (
+        "warm matte charcoal studio #141413, champagne amber rim light #F59E0B, "
+        "magazine editorial product photography, shallow depth of field"
+    ),
+    "ivory-editorial": (
+        "Swiss ivory paper aesthetic #FAF8F3, vermilion ink accent #E14D2A, "
+        "architectural editorial illustration, crisp lighting"
+    ),
+    "monochrome-vercel": (
+        "pitch black #000000, razor sharp monochrome white contrast, "
+        "signal red accent #EF4444, high-contrast minimalist geometric design"
+    ),
+    "vision-glass": (
+        "spatial translucent frosted glass aesthetic, soft periwinkle studio #EEF2F9, "
+        "sapphire crystal refraction #2563EB, airy porcelain white studio lighting"
+    ),
+    "emerald-lab": (
+        "deep blueprint emerald #080D0B, mint neon accents #34D399, "
+        "futuristic hardware research lab aesthetic, crisp dark backdrop"
+    ),
+}
+
+CUTOUT_OBJECT_DIRECTIONS: dict[str, str] = {
+    "vision-glass": (
+        "isolated centered single 3D translucent sapphire glass object, clean white seamless studio background #FFFFFF, "
+        "soft specular rim highlight #2563EB, minimalist hardware industrial design, crisp silhouette, no text, no clutter"
+    ),
+    "apple-light": (
+        "isolated centered single 3D anodized white and Klein blue ceramic glass object, "
+        "clean pure white studio background #FFFFFF, soft studio key light, crisp silhouette, no text"
+    ),
+    "linear-dark": (
+        "isolated centered single 3D obsidian and cyan luminous crystal object, "
+        "clean uniform light gray studio background #E5E7EB, crisp edges, no text"
+    ),
+    "warm-graphite": (
+        "isolated centered single 3D smoked amber glass and matte titanium object, "
+        "clean pure white studio background #FFFFFF, warm rim glow #F59E0B, crisp edges, no text"
+    ),
+    "ivory-editorial": (
+        "isolated centered single 3D matte ceramic and vermilion glass geometric object, "
+        "clean pure white studio background #FFFFFF, crisp silhouette, no text"
+    ),
+    "monochrome-vercel": (
+        "isolated centered single 3D brushed titanium and glass object with red LED accent, "
+        "clean uniform white studio background #FFFFFF, crisp silhouette, no text"
+    ),
+    "emerald-lab": (
+        "isolated centered single 3D frosted emerald crystal and dark metal module, "
+        "clean uniform light gray studio background #E5E7EB, mint core glow #34D399, no text"
+    ),
 }
 
 DEFAULT_NEGATIVE = (
     "text, watermark, signature, blurry, low quality, pixelated, distorted hands, "
-    "deformed face, messy clutter, oversaturated neon purple, jpeg artifacts"
+    "deformed face, messy clutter, fruit, jpeg artifacts"
 )
 
 
@@ -41,8 +93,34 @@ def is_server_ready(base_url: str) -> bool:
         return False
 
 
+def find_zimage_assets(comfy_dir: Path) -> tuple[str, str, str] | None:
+    """Locate Z-Image-Turbo GGUF UNET, Qwen3-4B GGUF text encoder, and ae.safetensors VAE."""
+    unet_dir = comfy_dir / "models" / "unet"
+    diff_dir = comfy_dir / "models" / "diffusion_models"
+    te_dir = comfy_dir / "models" / "text_encoders"
+    clip_dir = comfy_dir / "models" / "clip"
+    vae_dir = comfy_dir / "models" / "vae"
+
+    unets = sorted(
+        list(unet_dir.glob("*z_image*.gguf")) + list(diff_dir.glob("*z_image*.gguf")),
+        key=lambda p: p.name.lower(),
+    )
+    clips = sorted(
+        list(te_dir.glob("*Qwen3-4B*.gguf")) + list(clip_dir.glob("*Qwen3-4B*.gguf")),
+        key=lambda p: p.name.lower(),
+    )
+    if not unets or not clips:
+        return None
+
+    vae_candidates = list(vae_dir.glob("ae.safetensors")) + list(vae_dir.rglob("ae.safetensors"))
+    if not vae_candidates:
+        return None
+    vae_rel = str(vae_candidates[0].relative_to(vae_dir)).replace("\\", "/")
+    return unets[0].name, clips[0].name, vae_rel
+
+
 def find_checkpoint(comfy_dir: Path, explicit: str | None) -> str:
-    """Resolve checkpoint filename inside ComfyUI/models/checkpoints."""
+    """Resolve fallback checkpoint filename inside ComfyUI/models/checkpoints."""
     ckpt_dir = comfy_dir / "models" / "checkpoints"
     if explicit:
         return explicit
@@ -50,6 +128,57 @@ def find_checkpoint(comfy_dir: Path, explicit: str | None) -> str:
     if not files:
         raise FileNotFoundError(f"No checkpoints found in {ckpt_dir}")
     return files[0].name
+
+
+def build_zimage_turbo_gguf_workflow(
+    unet_name: str,
+    clip_name: str,
+    vae_name: str,
+    prompt: str,
+    width: int,
+    height: int,
+    steps: int,
+    cfg: float,
+    seed: int,
+) -> dict[str, Any]:
+    """Build Z-Image-Turbo GGUF ComfyUI API prompt graph for 8GB VRAM GPUs."""
+    # Align dimensions to multiples of 16 for 16-channel SD3/Flux VAE
+    w = max(256, (width // 16) * 16)
+    h = max(256, (height // 16) * 16)
+    return {
+        "1": {"class_type": "UnetLoaderGGUF", "inputs": {"unet_name": unet_name}},
+        "2": {
+            "class_type": "CLIPLoaderGGUF",
+            "inputs": {"clip_name": clip_name, "type": "lumina2"},
+        },
+        "3": {"class_type": "VAELoader", "inputs": {"vae_name": vae_name}},
+        "4": {"class_type": "CLIPTextEncode", "inputs": {"text": prompt, "clip": ["2", 0]}},
+        "5": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["4", 0]}},
+        "6": {
+            "class_type": "EmptySD3LatentImage",
+            "inputs": {"width": w, "height": h, "batch_size": 1},
+        },
+        "7": {
+            "class_type": "KSampler",
+            "inputs": {
+                "seed": seed,
+                "steps": steps,
+                "cfg": cfg,
+                "sampler_name": "euler",
+                "scheduler": "simple",
+                "denoise": 1.0,
+                "model": ["1", 0],
+                "positive": ["4", 0],
+                "negative": ["5", 0],
+                "latent_image": ["6", 0],
+            },
+        },
+        "8": {"class_type": "VAEDecode", "inputs": {"samples": ["7", 0], "vae": ["3", 0]}},
+        "9": {
+            "class_type": "SaveImage",
+            "inputs": {"filename_prefix": "liu_zimage_turbo", "images": ["8", 0]},
+        },
+    }
 
 
 def build_sdxl_turbo_workflow(
@@ -62,7 +191,7 @@ def build_sdxl_turbo_workflow(
     cfg: float,
     seed: int,
 ) -> dict[str, Any]:
-    """Build a standalone single-checkpoint ComfyUI API prompt graph."""
+    """Build fallback standalone checkpoint ComfyUI API prompt graph."""
     return {
         "3": {
             "class_type": "KSampler",
@@ -127,15 +256,24 @@ def generate_image(
     comfy_dir: Path = Path(r"E:\ComfyUI"),
     base_url: str = "http://127.0.0.1:8188",
     ckpt: str | None = None,
-    width: int = 896,
-    height: int = 512,
-    steps: int = 4,
-    cfg: float = 1.5,
+    width: int | None = None,
+    height: int | None = None,
+    steps: int | None = None,
+    cfg: float | None = None,
     seed: int = 42,
     auto_start: bool = True,
+    cutout: bool = False,
 ) -> Path:
-    """Submit a generation prompt to local ComfyUI and save output image to `out_path`."""
+    """Submit prompt to local ComfyUI (Z-Image-Turbo GGUF preferred) and optionally strip background."""
     proc: subprocess.Popen[bytes] | None = None
+    zimage_assets = None if ckpt else find_zimage_assets(comfy_dir)
+
+    if width is None or height is None:
+        w = 768 if cutout else 896
+        h = 768 if cutout else 512
+    else:
+        w, h = width, height
+
     try:
         if not is_server_ready(base_url):
             if not auto_start:
@@ -161,26 +299,68 @@ def generate_image(
             else:
                 raise TimeoutError("Timed out waiting 120s for ComfyUI HTTP server.")
 
-        art_dir = THEME_ART_DIRECTIONS.get(theme, THEME_ART_DIRECTIONS["vision-glass"])
+        if cutout:
+            art_dir = CUTOUT_OBJECT_DIRECTIONS.get(theme, CUTOUT_OBJECT_DIRECTIONS["vision-glass"])
+        else:
+            art_dir = THEME_ART_DIRECTIONS.get(theme, THEME_ART_DIRECTIONS["vision-glass"])
         full_prompt = f"{prompt}, {art_dir}"
-        ckpt_name = find_checkpoint(comfy_dir, ckpt)
-        wf = build_sdxl_turbo_workflow(ckpt_name, full_prompt, DEFAULT_NEGATIVE, width, height, steps, cfg, seed)
+
+        if zimage_assets:
+            unet_name, clip_name, vae_name = zimage_assets
+            wf = build_zimage_turbo_gguf_workflow(
+                unet_name=unet_name,
+                clip_name=clip_name,
+                vae_name=vae_name,
+                prompt=full_prompt,
+                width=w,
+                height=h,
+                steps=steps if steps is not None else 8,
+                cfg=cfg if cfg is not None else 1.0,
+                seed=seed,
+            )
+        else:
+            ckpt_name = find_checkpoint(comfy_dir, ckpt)
+            wf = build_sdxl_turbo_workflow(
+                ckpt_name=ckpt_name,
+                prompt=full_prompt,
+                negative=DEFAULT_NEGATIVE,
+                width=w,
+                height=h,
+                steps=steps if steps is not None else 4,
+                cfg=cfg if cfg is not None else 1.5,
+                seed=seed,
+            )
 
         client_id = str(uuid.uuid4())
         queued = post_json(f"{base_url.rstrip('/')}/prompt", {"prompt": wf, "client_id": client_id})
         prompt_id = queued["prompt_id"]
 
-        deadline = time.time() + 180
-        while time.time() < deadline:
-            hist = get_json(f"{base_url.rstrip('/')}/history/{prompt_id}")
-            if prompt_id in hist:
-                outputs = hist[prompt_id].get("outputs", {})
-                images = outputs.get("9", {}).get("images", [])
-                if images:
-                    download_output_image(base_url, images[0], out_path)
-                    return out_path
-            time.sleep(0.8)
-        raise TimeoutError(f"ComfyUI prompt {prompt_id} did not finish within 180s.")
+        deadline = time.time() + 240
+        raw_out = out_path
+        tmp_dir_obj: tempfile.TemporaryDirectory[str] | None = None
+        if cutout:
+            tmp_dir_obj = tempfile.TemporaryDirectory(prefix="vg_comfy_raw_")
+            raw_out = Path(tmp_dir_obj.name) / "raw.png"
+
+        try:
+            while time.time() < deadline:
+                hist = get_json(f"{base_url.rstrip('/')}/history/{prompt_id}")
+                if prompt_id in hist:
+                    outputs = hist[prompt_id].get("outputs", {})
+                    images = outputs.get("9", {}).get("images", [])
+                    if images:
+                        download_output_image(base_url, images[0], raw_out)
+                        if cutout:
+                            sys.path.insert(0, str(Path(__file__).resolve().parent))
+                            from remove_bg import remove_background
+
+                            remove_background(raw_out, out_path, model_name="birefnet-general", trim=True)
+                        return out_path
+                time.sleep(0.8)
+            raise TimeoutError(f"ComfyUI prompt {prompt_id} did not finish within 240s.")
+        finally:
+            if tmp_dir_obj is not None:
+                tmp_dir_obj.cleanup()
     finally:
         if proc is not None and proc.poll() is None:
             proc.terminate()
@@ -198,12 +378,13 @@ def main() -> None:
     parser.add_argument("--comfy-dir", default=r"E:\ComfyUI")
     parser.add_argument("--url", default="http://127.0.0.1:8188")
     parser.add_argument("--ckpt", default=None)
-    parser.add_argument("--width", type=int, default=896)
-    parser.add_argument("--height", type=int, default=512)
-    parser.add_argument("--steps", type=int, default=4)
-    parser.add_argument("--cfg", type=float, default=1.5)
+    parser.add_argument("--width", type=int, default=None)
+    parser.add_argument("--height", type=int, default=None)
+    parser.add_argument("--steps", type=int, default=None)
+    parser.add_argument("--cfg", type=float, default=None)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--no-auto-start", action="store_true")
+    parser.add_argument("--cutout", action="store_true", help="Strip background into transparent RGBA PNG")
     args = parser.parse_args()
 
     out = generate_image(
@@ -219,6 +400,7 @@ def main() -> None:
         cfg=args.cfg,
         seed=args.seed,
         auto_start=not args.no_auto_start,
+        cutout=args.cutout,
     )
     print(f"Generated ComfyUI illustration -> {out}")
 

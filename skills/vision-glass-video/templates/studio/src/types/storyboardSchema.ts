@@ -28,6 +28,21 @@ export const ImageCalloutSchema = z.object({
   arrowToPct: z.object({ x: z.number(), y: z.number() }).optional(),
   style: z.enum(['card', 'badge', 'sticker']).optional(),
   sfx: z.enum(['pop.wav', 'hit.wav', 'chime.wav', 'click.wav']).optional(),
+  cutout: z.boolean().optional(),
+  focusPull: z.boolean().optional(),
+});
+
+export const SemanticFxCueSchema = z.object({
+  kind: z.enum(['jargon-flood', 'clean-sweep']),
+  atSec: z.number(),
+  atWord: z.string().optional(),
+  offsetSec: z.number().optional(),
+  clearAtSec: z.number().optional(),
+  clearAtWord: z.string().optional(),
+  durationSec: z.number().optional(),
+  terms: z.array(z.string()).optional(),
+  label: z.string().optional(),
+  sfx: z.enum(['pop.wav', 'hit.wav', 'chime.wav', 'click.wav', 'whoosh.wav']).optional(),
 });
 
 export const LogoStripSchema = z.object({
@@ -97,6 +112,7 @@ export const StoryboardDataSchema = z.object({
       props: z.record(z.string(), z.any()),
       imageCallouts: z.array(ImageCalloutSchema).optional(),
       logoStrips: z.array(LogoStripSchema).optional(),
+      semanticFx: z.array(SemanticFxCueSchema).optional(),
     }).passthrough(),
   ),
   captions: z.array(

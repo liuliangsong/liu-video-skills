@@ -1,5 +1,5 @@
 import React from 'react';
-import { AbsoluteFill, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from 'remotion';
 import { TransitionSeries, springTiming } from '@remotion/transitions';
 import { slide } from '@remotion/transitions/slide';
 import { fade } from '@remotion/transitions/fade';
@@ -7,7 +7,7 @@ import { cube } from '@remotion/transitions/cube';
 import { flip } from '@remotion/transitions/flip';
 import { iris } from '@remotion/transitions/iris';
 import { wipe } from '@remotion/transitions/wipe';
-import { SceneItem, SceneTransitionKind } from '../types/storyboard';
+import { ImageCalloutItem, SceneItem, SceneTransitionKind } from '../types/storyboard';
 import { DefaultTransition } from '../theme/themes';
 import { useTheme } from '../theme/ThemeContext';
 import { SceneTimingProvider } from './SceneTimingContext';
@@ -16,6 +16,7 @@ import { SfxAudio } from './SfxAudio';
 import { VoiceCalloutOverlay } from './VoiceCalloutOverlay';
 import { ImageCalloutOverlay } from './ImageCalloutOverlay';
 import { LogoStripOverlay } from './LogoStripOverlay';
+import { SemanticFxOverlay } from './SemanticFxOverlay';
 import { matchZoom, whipPan, zoomWhip } from '../utils/transitions';
 import { HeroHookScene } from './scenes/HeroHookScene';
 import { VisualStoryScene } from './scenes/VisualStoryScene';
@@ -121,9 +122,65 @@ function renderSceneBody(scene: SceneItem): React.ReactNode {
   }
 }
 
+const FocusPullStage: React.FC<{
+  callouts?: ImageCalloutItem[];
+  sceneStartSec: number;
+  children: React.ReactNode;
+}> = ({ callouts, sceneStartSec, children }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  let pullStrength = 0;
+  let shiftDir = 0;
+
+  if (callouts && callouts.length > 0) {
+    for (const c of callouts) {
+      if (c.focusPull === false) continue;
+      const atFrame = Math.max(0, Math.round((c.atSec - sceneStartSec) * fps));
+      const durFrames = Math.max(24, Math.round((c.durationSec ?? 2.8) * fps));
+      const endFrame = atFrame + durFrames;
+      if (frame >= atFrame && frame <= endFrame) {
+        const rampIn = interpolate(frame, [atFrame, atFrame + 10], [0, 1], {
+          easing: Easing.out(Easing.cubic),
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        });
+        const rampOut = interpolate(frame, [endFrame - 10, endFrame], [1, 0], {
+          easing: Easing.in(Easing.cubic),
+          extrapolateLeft: 'clamp',
+          extrapolateRight: 'clamp',
+        });
+        const w = Math.min(rampIn, rampOut);
+        if (w > pullStrength) {
+          pullStrength = w;
+          shiftDir = c.side === 'left' ? 1 : c.side === 'top' ? 0 : -1;
+        }
+      }
+    }
+  }
+
+  const stageScale = interpolate(pullStrength, [0, 1], [1, 0.955]);
+  const stageShiftX = shiftDir * interpolate(pullStrength, [0, 1], [0, 20]);
+  const stageShiftY = interpolate(pullStrength, [0, 1], [0, 14]);
+  const blurPx = interpolate(pullStrength, [0, 1], [0, 0.85]);
+  const stageOpacity = interpolate(pullStrength, [0, 1], [1, 0.94]);
+
+  return (
+    <AbsoluteFill
+      style={{
+        transform: `translate3d(${stageShiftX.toFixed(1)}px, ${stageShiftY.toFixed(1)}px, 0) scale(${stageScale.toFixed(4)})`,
+        transformOrigin: 'center center',
+        filter: blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : undefined,
+        opacity: stageOpacity,
+      }}
+    >
+      {children}
+    </AbsoluteFill>
+  );
+};
+
 /**
- * VisionGlass 7.0: strictly maintains pure-light coherent VisionOS theme aesthetic
- * across all scenes without abrupt dark/black scene flashes.
+ * VisionGlass 10.0: coordinated CameraRig spatial stage + Focus Pull DoF linkage.
  */
 export const SceneRenderer: React.FC<{ scenes: SceneItem[] }> = ({ scenes }) => {
   const { fps, width, height } = useVideoConfig();
@@ -176,20 +233,26 @@ export const SceneRenderer: React.FC<{ scenes: SceneItem[] }> = ({ scenes }) => 
                     cameraCues={scene.cameraCues}
                     sceneStartSec={scene.startSec}
                   >
-                    {renderSceneBody(scene)}
+                    <FocusPullStage callouts={scene.imageCallouts} sceneStartSec={scene.startSec}>
+                      {renderSceneBody(scene)}
+                    </FocusPullStage>
+                    <VoiceCalloutOverlay
+                      callouts={scene.callouts}
+                      sceneStartSec={scene.startSec}
+                    />
+                    <ImageCalloutOverlay
+                      callouts={scene.imageCallouts}
+                      sceneStartSec={scene.startSec}
+                    />
+                    <LogoStripOverlay
+                      strips={scene.logoStrips}
+                      sceneStartSec={scene.startSec}
+                    />
+                    <SemanticFxOverlay
+                      cues={scene.semanticFx}
+                      sceneStartSec={scene.startSec}
+                    />
                   </CameraRig>
-                  <VoiceCalloutOverlay
-                    callouts={scene.callouts}
-                    sceneStartSec={scene.startSec}
-                  />
-                  <ImageCalloutOverlay
-                    callouts={scene.imageCallouts}
-                    sceneStartSec={scene.startSec}
-                  />
-                  <LogoStripOverlay
-                    strips={scene.logoStrips}
-                    sceneStartSec={scene.startSec}
-                  />
                 </SceneTimingProvider>
               </TransitionSeries.Sequence>
               {!isLast && (

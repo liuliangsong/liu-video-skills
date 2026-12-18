@@ -65,7 +65,14 @@ def resolve_storyboard_anchors(storyboard: dict[str, Any], captions: list[dict[s
     root = data["data"] if "data" in data and isinstance(data["data"], dict) else data
     caps = captions or root.get("captions", [])
 
-    def apply_cue_list(items: list[dict[str, Any]] | None, s_start: float, s_end: float, key_word: str = "atWord", key_sec: str = "atSec") -> None:
+    def apply_cue_list(
+        items: list[dict[str, Any]] | None,
+        s_start: float,
+        s_end: float,
+        key_word: str = "atWord",
+        key_sec: str = "atSec",
+        offset_key: str = "offsetSec",
+    ) -> None:
         if not items:
             return
         for item in items:
@@ -73,7 +80,7 @@ def resolve_storyboard_anchors(storyboard: dict[str, Any], captions: list[dict[s
             if word:
                 hit = find_word_timestamp(str(word), caps, s_start, s_end)
                 if hit is not None:
-                    offset = float(item.get("offsetSec", 0.0))
+                    offset = float(item.get(offset_key, 0.0))
                     item[key_sec] = round(max(s_start, min(s_end - 0.15, hit + offset)), 3)
 
     for sc in root.get("scenes", []):
@@ -83,6 +90,15 @@ def resolve_storyboard_anchors(storyboard: dict[str, Any], captions: list[dict[s
         apply_cue_list(sc.get("callouts"), s_start, s_end)
         apply_cue_list(sc.get("imageCallouts"), s_start, s_end)
         apply_cue_list(sc.get("cameraCues"), s_start, s_end)
+        apply_cue_list(sc.get("semanticFx"), s_start, s_end)
+        apply_cue_list(
+            sc.get("semanticFx"),
+            s_start,
+            s_end,
+            key_word="clearAtWord",
+            key_sec="clearAtSec",
+            offset_key="clearOffsetSec",
+        )
 
         strips = sc.get("logoStrips") or []
         apply_cue_list(strips, s_start, s_end)

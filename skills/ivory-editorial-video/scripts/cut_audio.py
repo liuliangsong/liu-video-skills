@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import re
 import subprocess
@@ -11,6 +12,113 @@ from typing import Any
 
 
 TOKEN_RE = re.compile(r"[A-Za-z0-9_.+#-]+|[\u4e00-\u9fff]|[^\s]")
+PUNCT_ONLY_RE = re.compile(r"^[，。！？、；：,.!?;:「」『』“”\"'()（）《》【】—…]+$")
+
+
+def _expand_raw_words(raw_words: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Expand multi-character CJK ASR tokens into per-character timings for clean alignment."""
+    expanded: list[dict[str, Any]] = []
+    for w in raw_words:
+        txt = str(w.get("word", "")).strip()
+        if not txt:
+            continue
+        s = float(w.get("start", 0.0))
+        e = max(s + 0.02, float(w.get("end", s + 0.05)))
+        sub_toks = TOKEN_RE.findall(txt)
+        spoken_subs = [t for t in sub_toks if not PUNCT_ONLY_RE.match(t)]
+        if len(spoken_subs) <= 1:
+            if spoken_subs:
+                expanded.append({"word": spoken_subs[0], "start": s, "end": e})
+            continue
+        # Only expand multi-char CJK or mixed CJK+ASCII sub-tokens proportionally
+        weights = [max(1.0, len(t) * 0.55) if re.match(r"^[A-Za-z0-9_.+#-]+$", t) else 1.0 for t in spoken_subs]
+        total_w = sum(weights) or 1.0
+        cur = s
+        span = e - s
+        for t, wt in zip(spoken_subs, weights):
+            dur = span * (wt / total_w)
+            nxt = min(e, cur + dur)
+            expanded.append({"word": t, "start": cur, "end": max(cur + 0.015, nxt)})
+            cur = nxt
+    return expanded
+
+
+def _proportional_span(tokens: list[str], start_sec: float, end_sec: float) -> list[dict[str, Any]]:
+    """Distribute time interval proportionally across tokens."""
+    if not tokens:
+        return []
+    span = max(0.03 * len(tokens), end_sec - start_sec)
+    weights = [max(1.0, len(t) * 0.55) if re.match(r"^[A-Za-z0-9_.+#-]+$", t) else 1.0 for t in tokens]
+    total_w = sum(weights) or 1.0
+    out: list[dict[str, Any]] = []
+    cur = start_sec
+    for tok, wt in zip(tokens, weights):
+        dur = span * (wt / total_w)
+        nxt = min(max(end_sec, start_sec + span), cur + dur)
+        out.append({"word": tok, "start": cur, "end": max(cur + 0.015, nxt)})
+        cur = nxt
+    return out
+
+
+def align_words_to_display_text(
+    display_text: str,
+    raw_words: list[dict[str, Any]],
+    start_sec: float,
+    end_sec: float,
+) -> list[dict[str, Any]]:
+    """Align ASR word timings onto the corrected display text via SequenceMatcher."""
+    all_disp = TOKEN_RE.findall(display_text or "")
+    if not all_disp:
+        return []
+
+    disp_spoken_indices = [idx for idx, t in enumerate(all_disp) if not PUNCT_ONLY_RE.match(t)]
+    disp_spoken = [all_disp[idx] for idx in disp_spoken_indices]
+    expanded_raw = _expand_raw_words(raw_words)
+
+    if not expanded_raw or not disp_spoken:
+        return synthesize_word_timings(display_text, start_sec, end_sec)
+
+    raw_norm = [w["word"].lower() for w in expanded_raw]
+    disp_norm = [t.lower() for t in disp_spoken]
+    matcher = difflib.SequenceMatcher(None, raw_norm, disp_norm, autojunk=False)
+
+    aligned_spoken: list[dict[str, Any]] = [{"word": t, "start": start_sec, "end": start_sec} for t in disp_spoken]
+    for tag, i1, i2, j1, j2 in matcher.get_opcodes():
+        if tag == "equal":
+            for k in range(j2 - j1):
+                rw = expanded_raw[i1 + k]
+                aligned_spoken[j1 + k] = {"word": disp_spoken[j1 + k], "start": rw["start"], "end": rw["end"]}
+        elif tag == "replace":
+            s_span = expanded_raw[i1]["start"]
+            e_span = expanded_raw[i2 - 1]["end"]
+            chunk = _proportional_span(disp_spoken[j1:j2], s_span, e_span)
+            for k, cw in enumerate(chunk):
+                aligned_spoken[j1 + k] = cw
+        elif tag == "insert":
+            left_end = expanded_raw[i1 - 1]["end"] if i1 > 0 else start_sec
+            right_start = expanded_raw[i1]["start"] if i1 < len(expanded_raw) else end_sec
+            if right_start <= left_end + 0.02:
+                right_start = min(end_sec, left_end + 0.08 * (j2 - j1))
+            chunk = _proportional_span(disp_spoken[j1:j2], left_end, right_start)
+            for k, cw in enumerate(chunk):
+                aligned_spoken[j1 + k] = cw
+
+    # Re-insert punctuation tokens cleanly right after their preceding spoken word
+    spoken_map = {orig_idx: aligned_spoken[s_i] for s_i, orig_idx in enumerate(disp_spoken_indices)}
+    final_words: list[dict[str, Any]] = []
+    last_end = start_sec
+    for orig_idx, tok in enumerate(all_disp):
+        if orig_idx in spoken_map:
+            item = spoken_map[orig_idx]
+            s = max(start_sec, min(end_sec - 0.015, float(item["start"])))
+            e = max(s + 0.015, min(end_sec, float(item["end"])))
+            final_words.append({"word": tok, "start": round(s, 3), "end": round(e, 3)})
+            last_end = e
+        else:
+            p_start = max(start_sec, last_end - 0.01)
+            p_end = min(end_sec, p_start + 0.04)
+            final_words.append({"word": tok, "start": round(p_start, 3), "end": round(max(p_start + 0.01, p_end), 3)})
+    return final_words
 
 
 def synthesize_word_timings(text: str, start_sec: float, end_sec: float) -> list[dict[str, Any]]:
@@ -115,16 +223,22 @@ def resolve_keep_items(
             start = max(resolved[-1]["end"], start)
         if end <= start + 0.04:
             continue
-        seg_words = list(item.get("words") or [])
-        if not seg_words:
-            seg_words = collect_words_in_interval(transcript, start, end, str(item.get("text", "")))
+        display_text = str(item.get("text", "")).strip()
+        raw_words = list(item.get("words") or [])
+        if not raw_words:
+            raw_words = collect_words_in_interval(transcript, start, end, display_text)
+        seg_words = (
+            align_words_to_display_text(display_text, raw_words, start, end)
+            if display_text
+            else raw_words
+        )
         resolved.append(
             {
                 "start": round(start, 4),
                 "end": round(end, 4),
                 "raw_start": float(item["start"]),
                 "raw_end": float(item["end"]),
-                "text": str(item.get("text", "")).strip(),
+                "text": display_text,
                 "highlight": list(item.get("highlight", [])),
                 "words": seg_words,
             }

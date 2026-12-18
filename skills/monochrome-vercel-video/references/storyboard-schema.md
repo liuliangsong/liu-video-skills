@@ -112,11 +112,16 @@
 }
 ```
 
-## 3. VisionGlass 9.0 + 8.1 Studio Pro Capabilities Reference
-- **9.0 Word-Level Karaoke Captions (`@remotion/captions` `createTikTokStyleCaptions` + `words[]`)**: `cut_audio.py --transcript transcript.json` preserves & synthesizes `words[]` timings; `SubtitleBar.tsx` illuminates each syllable/word in real time across all 5 theme subtitle styles.
-- **9.0 Spoken-Word Visual Anchors (`resolve_anchors.py`)**: specify `"atWord": "WorkBuddy"` (or `"triggerWord"`) on `imageCallouts`, `logoStrips`, `callouts`, `focusCues`, and `cameraCues` to snap overlays to the exact millisecond the keyword is spoken.
-- **9.0 Free Asset & Local ComfyUI Engine (`fetch_assets.py` + `gen_image_comfyui.py`)**: fetches SVG brand logos / Iconify icons (`Simple Icons` + `Iconify`), generates RTX 4060 ComfyUI illustrations tuned per `--theme`, and renders them via `<ImageCalloutOverlay>` (with animated hand-drawn curved arrows) and `<LogoStripOverlay>`.
-- **9.0 Retake & Filler Auto-Detection (`detect_retakes.py`)**: clause-level splitting + spoken delete cues (`"删掉这句话"`, `"重说"`) + fuzzy duplicate detection generates `edl_suggested.json` automatically before cutting.
+## 3. VisionGlass 10.0 + 8.1 Studio Pro Capabilities Reference
+- **10.0 Broadcast Audio & Chinese Precision ASR (`enhance_audio.py` + `transcribe.py` + `cut_audio.py`)**: DeepFilterNet3 (`48kHz`) speech enhancement + FunASR `paraformer-zh` (`fsmn-vad` + `ct-punc` + hotwords) + `SequenceMatcher` corrected-text word re-alignment (`words[]` always matches edited Chinese/English captions cleanly).
+- **10.0 Z-Image-Turbo GGUF & Automatic Cutout (`gen_image_comfyui.py --cutout` + `remove_bg.py`)**: local RTX 4060 `Z-Image-Turbo` GGUF (`ComfyUI-GGUF`, `Qwen3-4B`, `ae.safetensors`) + `rembg` (`birefnet-general`) outputs floating transparent RGBA props without boxy backgrounds.
+- **10.0 True 3D Linkage (`SceneRenderer.tsx`, `ImageCalloutOverlay.tsx`, `SemanticFxOverlay.tsx`)**:
+  - `imageCallouts[].cutout: true` renders floating transparent PNGs with colored drop-shadow & gentle levitation; `focusPull: true` scales & subtly blurs background main stage while active.
+  - `imageCallouts[].arrowToPct: { x, y }` computes exact full-canvas quadratic Bezier coordinates + moving vector arrowhead + pulsing target ring.
+  - `semanticFx: [{ kind: "jargon-flood" | "clean-sweep", atWord, clearAtWord, terms, label }]` floods frosted terminology pills on keyword and implodes/clears them into a sapphire shockwave on breath cues.
+- **9.0 Word-Level Karaoke Captions (`@remotion/captions` `createTikTokStyleCaptions` + `words[]`)**: `cut_audio.py --transcript transcript.json` aligns & preserves `words[]` timings; `SubtitleBar.tsx` illuminates each spoken word in real time across all 5 theme subtitle styles.
+- **9.0 Spoken-Word Visual Anchors (`resolve_anchors.py`)**: specify `"atWord": "WorkBuddy"` (or `"triggerWord"` / `"clearAtWord"`) on `imageCallouts`, `logoStrips`, `semanticFx`, `callouts`, `focusCues`, and `cameraCues` to snap overlays to the exact millisecond the keyword is spoken.
+- **9.0 Free Asset Engine (`fetch_assets.py`) & Retake Auto-Detection (`detect_retakes.py`)**: fetches SVG brand logos / Iconify icons (`Simple Icons` + `Iconify`) and detects repeated takes, fillers, and spoken delete cues automatically.
 - **9.0 @remotion/media + Bundled Fonts + Zod Schema**: locked `4.0.550` Remotion packages, `<Audio>`/`<Video>` from `@remotion/media`, `@remotion/fonts` local font loader, and `CompositionPropsSchema` runtime validation in `Root.tsx`.
 - **8.1 RTX 4060 Ray-Traced Prismatic 3D (`scripts/gen_blender_3d.py`)**: renders headless Blender Cycles OptiX 3-channel chromatic-dispersion crystal glass, brushed-titanium hardware bezels, camera-invisible colored reflector ribbons, and pearl cyclorama floors (`prism-orbit`, `glass-cards-wave`, `floating-core`) for `VisualStoryScene` `mediaType: "video"`, paired with 4-uniform iridescent `LiquidSilkShader`, clear-center scrim, depth-layered `InfiniteStage` parallax shards, and micro-pop `SubtitleBar` keywords.
 - **8.0 `infinite-stage` Continuous 3D Space (`InfiniteStageScene`)**: flies smoothly across world-space stations (`x`, `y`, `z`, `rotateY`, `focusAtSec`) with AE anticipation/overshoot curves, velocity directional SVG blur, and animated connector paths.

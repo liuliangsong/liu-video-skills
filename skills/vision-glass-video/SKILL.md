@@ -6,10 +6,13 @@ description: >-
 
 # Apple VisionOS 空间液态玻璃风 · VisionGlass 8.1 Studio Pro (`theme: "vision-glass"`)
 
-All 7 theme skills run on the **same unified VisionGlass 9.0 + 8.1 Studio Pro Multi-Engine Pipeline**, while each template enforces its own **independent architectural design system** (`ThemeStyleProfile`: bespoke card chrome, typography family, layout alignment, backdrop geometry, subtitle chrome, and transition style) locked to `theme: "vision-glass"` and `--theme vision-glass`:
+All 7 theme skills run on the **same unified VisionGlass 10.0 + 8.1 Studio Pro Multi-Engine Pipeline**, while each template enforces its own **independent architectural design system** (`ThemeStyleProfile`: bespoke card chrome, typography family, layout alignment, backdrop geometry, subtitle chrome, and transition style) locked to `theme: "vision-glass"` and `--theme vision-glass`:
 
-- **9.0 Word Karaoke & Retake AI (`cut_audio.py` + `detect_retakes.py` + `@remotion/captions`)**: clause-level split detects repeated takes, fillers, and verbal delete cues (`"删掉这句话"`), preserves/synthesizes `words[]` timestamps, and lights up the active spoken syllable in `SubtitleBar`.
-- **9.0 Spoken-Word Picture Guidance (`resolve_anchors.py` + `fetch_assets.py` + `gen_image_comfyui.py`)**: binds `ImageCalloutOverlay` (with hand-drawn `@remotion/paths` arrows) and `LogoStripOverlay` (Simple Icons / Iconify / local RTX 4060 ComfyUI illustrations) via `"atWord": "<keyword>"`, calibrated with OpenMotion `motionRecipes.ts`.
+- **10.0 Broadcast Audio & Chinese ASR (`enhance_audio.py` + `transcribe.py` + `cut_audio.py`)**: DeepFilterNet3 (`48kHz`) speech enhancement + FunASR `paraformer-zh` (`fsmn-vad` + `ct-punc` + hotwords) + `SequenceMatcher` corrected-text alignment (`words[]` always matches edited Chinese/English subtitles).
+- **10.0 Z-Image-Turbo GGUF & Automatic Cutout (`gen_image_comfyui.py --cutout` + `remove_bg.py`)**: local RTX 4060 `Z-Image-Turbo` GGUF (`ComfyUI-GGUF`) + `rembg` (`birefnet-general`) produces floating transparent RGBA props matched to `--theme` palettes.
+- **10.0 True 3D Linkage (`SceneRenderer.tsx`, `ImageCalloutOverlay.tsx`, `SemanticFxOverlay.tsx`)**: coordinated `FocusPullStage` blurs/recedes background cards during active callouts; real canvas quadratic Bezier pointer arrows + pulse target rings link props to exact subjects; `SemanticFxOverlay` drives dramatic `"jargon-flood"` terminology crowd-ins & beat-synced `"clean-sweep"` implosions.
+- **9.0 Word Karaoke & Retake AI (`cut_audio.py` + `detect_retakes.py` + `@remotion/captions`)**: clause-level split detects repeated takes, fillers, and verbal delete cues (`"删掉这句话"`), preserves/aligns `words[]` timestamps, and lights up the active spoken word in `SubtitleBar`.
+- **9.0 Spoken-Word Picture Guidance (`resolve_anchors.py` + `fetch_assets.py`)**: binds `ImageCalloutOverlay`, `LogoStripOverlay`, and `SemanticFxOverlay` via `"atWord"` / `"clearAtWord"`, calibrated with OpenMotion `motionRecipes.ts`.
 - **9.0 Modern Engine Hygiene**: locked Remotion `4.0.550` deps, `@remotion/media` (`<Video>`/`<Audio>`), `@remotion/fonts` local font loader, and `zod` runtime schema (`storyboardSchema.ts`).
 - **8.1 P1 · RTX 4060 Blender Cycles OptiX Prismatic 3D (`scripts/gen_blender_3d.py --theme vision-glass`)**: headless `bpy` script renders 3-channel RGB dispersion crystal glass, titanium bezels, camera-invisible contrast flags/strips, and cyclorama floors tuned natively to `vision-glass`.
 - **8.1 P2 · `InfiniteStageScene` + Velocity SVG Directional Motion Blur (`whip-pan`, `match-zoom`)**: continuous 3D spatial camera flight with AE anticipation/overshoot curves, depth-layered parallax shards, and peripheral DoF.
@@ -36,14 +39,14 @@ python ./scripts/setup_env.py --check --workspace <workspace> --json
 
 ## Steps 1–5: Production Workflow
 
-1. **Generate Theme-Matched 3D B-Roll, ComfyUI Art, Icons & Captures**:
-   - RTX ComfyUI editorial art: `<venv-python> ./scripts/gen_image_comfyui.py --theme vision-glass --prompt "..." --out <out.png>`
+1. **Generate Theme-Matched 3D B-Roll, Z-Image Cutouts, Icons & Captures**:
+   - RTX Z-Image-Turbo transparent cutout prop: `<venv-python> ./scripts/gen_image_comfyui.py --theme vision-glass --cutout --prompt "..." --out <out.png>`
    - Free brand SVGs & Iconify icons: `<venv-python> ./scripts/fetch_assets.py --plan-from aligned_captions.json --brands ... --out-dir <icons_dir>`
    - RTX Cycles 3D B-roll: `<venv-python> ./scripts/gen_blender_3d.py --preset prism-orbit --theme vision-glass --out <out.mp4>`
    - Browser walkthrough MP4 + DOM `focusCues`: `<venv-python> ./scripts/record_browser.py ...`
    - Desktop app capture with privacy mask: `<venv-python> ./scripts/capture_window.py ...`
    - 2.5D depth maps on RTX GPU: `<venv-python> ./scripts/gen_depth.py --input plate.jpg --output plate_depth.png`
-2. **Transcribe & Auto-Detect Retakes (`scripts/transcribe.py`, `scripts/detect_retakes.py`)**: RTX GPU `faster-whisper` (`large-v3-turbo`) + auto retake/filler/delete-cue detection (`edl_suggested.json`).
+2. **Enhance Voiceover, Transcribe & Auto-Detect Retakes (`scripts/enhance_audio.py`, `scripts/transcribe.py`, `scripts/detect_retakes.py`)**: DeepFilterNet3 speech enhancement + RTX GPU FunASR `paraformer-zh` + auto retake/filler/delete-cue detection (`edl_suggested.json`).
 3. **Cut Flubs & Sidechain BGM (`scripts/cut_audio.py`, `scripts/mix_audio.py`)**: produce `clean.wav`, word-timed `aligned_captions.json`, and `mixed_master.wav`.
 4. **Author `storyboard.json`, Resolve Voice Anchors & Export NLE (`scripts/resolve_anchors.py`, `scripts/export_nle.py`)**: bind `atWord` callouts/logos, see [storyboard-schema.md](./references/storyboard-schema.md), [motion-recipes.md](./references/motion-recipes.md), and [design-tokens.md](./references/design-tokens.md).
 5. **Typecheck, Visual Audit & Render**: `pnpm run typecheck`, inspect preview stills via `read_file`, then render `Vertical9x16`, `Master16x9`, and `Cover3x4`.

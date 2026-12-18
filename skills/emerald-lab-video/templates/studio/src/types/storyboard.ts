@@ -100,6 +100,23 @@ export interface ImageCalloutItem {
   arrowToPct?: { x: number; y: number };
   style?: 'card' | 'badge' | 'sticker';
   sfx?: 'pop.wav' | 'hit.wav' | 'chime.wav' | 'click.wav';
+  /** Render transparent PNG floating in 3D space without an opaque card box */
+  cutout?: boolean;
+  /** Pull focus away from main stage cards while this callout is active (default true) */
+  focusPull?: boolean;
+}
+
+export interface SemanticFxCue {
+  kind: 'jargon-flood' | 'clean-sweep';
+  atSec: number;
+  atWord?: string;
+  offsetSec?: number;
+  clearAtSec?: number;
+  clearAtWord?: string;
+  durationSec?: number;
+  terms?: string[];
+  label?: string;
+  sfx?: 'pop.wav' | 'hit.wav' | 'chime.wav' | 'click.wav' | 'whoosh.wav';
 }
 
 export interface LogoStripBadge {
@@ -326,6 +343,7 @@ export type SceneItem = SceneType & {
   callouts?: VoiceCallout[];
   imageCallouts?: ImageCalloutItem[];
   logoStrips?: LogoStripItem[];
+  semanticFx?: SemanticFxCue[];
   takeaway?: string;
   takeawayTag?: string;
   /** Trigger dramatic BGM silence drop + riser + sub_drop impact at scene entry */

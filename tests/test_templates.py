@@ -47,12 +47,14 @@ class TemplatesRepoTests(unittest.TestCase):
 
             for rel in [
                 "scripts/setup_env.py",
+                "scripts/enhance_audio.py",
                 "scripts/transcribe.py",
                 "scripts/detect_retakes.py",
                 "scripts/cut_audio.py",
                 "scripts/fetch_assets.py",
                 "scripts/resolve_anchors.py",
                 "scripts/gen_image_comfyui.py",
+                "scripts/remove_bg.py",
                 "scripts/requirements.txt",
                 "references/design-tokens.md",
                 "references/storyboard-schema.md",
@@ -64,6 +66,7 @@ class TemplatesRepoTests(unittest.TestCase):
                 "templates/studio/src/theme/motionRecipes.ts",
                 "templates/studio/src/components/ImageCalloutOverlay.tsx",
                 "templates/studio/src/components/LogoStripOverlay.tsx",
+                "templates/studio/src/components/SemanticFxOverlay.tsx",
             ]:
                 p = s_dir / rel
                 self.assertTrue(p.is_file(), f"Missing {rel} in {slug}")
@@ -120,6 +123,7 @@ class TemplatesRepoTests(unittest.TestCase):
             "src/components/VoiceCalloutOverlay.tsx",
             "src/components/ImageCalloutOverlay.tsx",
             "src/components/LogoStripOverlay.tsx",
+            "src/components/SemanticFxOverlay.tsx",
             "src/components/SceneTimingContext.tsx",
             "src/components/SceneSurfaceBackdrop.tsx",
             "src/components/RoughAnnotation.tsx",
@@ -148,7 +152,7 @@ class TemplatesRepoTests(unittest.TestCase):
         for tsx_rel in ["src/compositions/Master16x9.tsx", "src/compositions/Vertical9x16.tsx", "src/components/CinematicAudioLayer.tsx", "src/components/SfxAudio.tsx"]:
             txt = (STUDIO_DIR / tsx_rel).read_text(encoding="utf-8")
             self.assertIn("@remotion/media", txt, f"{tsx_rel} should import Audio/Video from @remotion/media")
-        for script_name in ["record_browser.py", "capture_window.py", "gen_depth.py", "gen_blender_3d.py", "gen_image_comfyui.py", "fetch_assets.py", "resolve_anchors.py", "detect_retakes.py", "export_nle.py"]:
+        for script_name in ["enhance_audio.py", "record_browser.py", "capture_window.py", "gen_depth.py", "gen_blender_3d.py", "gen_image_comfyui.py", "remove_bg.py", "fetch_assets.py", "resolve_anchors.py", "detect_retakes.py", "export_nle.py"]:
             self.assertTrue((PIPELINE_DIR / script_name).is_file(), f"Missing pipeline script: {script_name}")
 
         demo = json.loads((STUDIO_DIR / "src" / "data" / "demo-storyboard.json").read_text(encoding="utf-8"))
@@ -188,6 +192,18 @@ class TemplatesRepoTests(unittest.TestCase):
         self.assertIn("loudnorm", flt)
         self.assertEqual(len(timeline), 2)
 
+        raw_words = [
+            {"word": "最", "start": 0.1, "end": 0.3},
+            {"word": "近", "start": 0.3, "end": 0.5},
+            {"word": "okbbody", "start": 0.6, "end": 1.2},
+            {"word": "工", "start": 1.3, "end": 1.5},
+            {"word": "具", "start": 1.5, "end": 1.8},
+        ]
+        aligned = cut_audio.align_words_to_display_text("最近WorkBuddy工具", raw_words, 0.0, 2.0)
+        self.assertEqual([w["word"] for w in aligned], ["最", "近", "WorkBuddy", "工", "具"])
+        self.assertAlmostEqual(aligned[2]["start"], 0.6, places=2)
+        self.assertAlmostEqual(aligned[2]["end"], 1.2, places=2)
+
     def test_detect_retakes_and_resolve_anchors(self) -> None:
         mock_transcript = {
             "source": "demo.wav",
@@ -209,6 +225,7 @@ class TemplatesRepoTests(unittest.TestCase):
                     "startSec": 0.0,
                     "endSec": 5.0,
                     "imageCallouts": [{"atSec": 0.0, "atWord": "WorkBuddy", "src": "x.png"}],
+                    "semanticFx": [{"kind": "jargon-flood", "atSec": 0.0, "atWord": "打开", "clearAtWord": "WorkBuddy"}],
                 }
             ]
         }
@@ -225,6 +242,8 @@ class TemplatesRepoTests(unittest.TestCase):
         ]
         out = resolve_anchors.resolve_storyboard_anchors(sb, caps)
         self.assertAlmostEqual(out["scenes"][0]["imageCallouts"][0]["atSec"], 1.35, places=2)
+        self.assertAlmostEqual(out["scenes"][0]["semanticFx"][0]["atSec"], 0.2, places=2)
+        self.assertAlmostEqual(out["scenes"][0]["semanticFx"][0]["clearAtSec"], 1.35, places=2)
 
 
 if __name__ == "__main__":
