@@ -27,6 +27,12 @@ export function loadStudioFonts(): void {
       weight: '400 800',
       format: 'opentype',
     }),
+    loadFont({
+      family: 'Noto Sans SC Studio',
+      url: staticFile('fonts/NotoSansSC-VF.ttf'),
+      weight: '100 900',
+      format: 'truetype',
+    }),
   ]).finally(() => {
     continueRender(handle);
   });

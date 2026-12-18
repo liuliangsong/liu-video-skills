@@ -30,7 +30,20 @@
       "voiceAudioSrc": "episodes/ep01/clean.wav",
       "bgmVolume": 0,
       "enableSfx": true,
-      "subtitleStyle": "dark-pill"
+      "subtitleStyle": "soft-paper",
+      "coverStyle": "poster",
+      "coverImageSrc": "episodes/ep01/cover_desk_luxury_3x4.png",
+      "coverImage16x9Src": "episodes/ep01/cover_desk_luxury_16x9.png",
+      "coverKicker": "最近最火的 AI 智能体",
+      "coverHeadlineLine1": "刷到一堆",
+      "coverHeadlineLine2": "AI工具",
+      "coverPunchline": "别被焦虑带偏",
+      "coverSubhook": "先拿顺手工具，干成第一件小事",
+      "coverCards": [
+        { "name": "Codex", "iconSrc": "episodes/ep01/icons/codex.svg" },
+        { "name": "WorkBuddy", "iconSrc": "episodes/ep01/icons/workbuddy.svg", "highlighted": true },
+        { "name": "Claude", "iconSrc": "episodes/ep01/icons/claude.svg" }
+      ]
     },
     "chapters": [
       { "id": "ch1", "number": "01", "title": "告别焦虑", "startSec": 0, "endSec": 15 }

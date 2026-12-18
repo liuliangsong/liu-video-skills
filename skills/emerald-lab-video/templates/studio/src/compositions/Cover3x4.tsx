@@ -33,15 +33,31 @@ const Cover3x4Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
     : null;
 
   if (isPoster && artSrc) {
+    const posterFont = `'Noto Sans SC Studio', 'Alibaba PuHuiTi Studio', 'Microsoft YaHei', sans-serif`;
+    const hl1 = data.meta.coverHeadlineLine1 ?? data.meta.verticalHookLine1.slice(0, 6);
+    const hl2 = data.meta.coverHeadlineLine2 ?? data.meta.verticalHookLine1.slice(6);
+    const punchline = data.meta.coverPunchline ?? data.meta.verticalHookLine2;
+    const subhook = data.meta.coverSubhook ?? data.meta.title.replace(/\n/g, ' · ');
+    const kicker = data.meta.coverKicker ?? data.meta.episodeTag;
+    const cards: Array<{ name: string; iconSrc?: string; highlighted?: boolean }> =
+      data.meta.coverCards && data.meta.coverCards.length > 0
+        ? data.meta.coverCards.slice(0, 3)
+        : data.chapters.slice(0, 3).map((ch, idx) => ({
+            name: ch.title,
+            highlighted: idx === 1,
+          }));
+
     return (
       <AbsoluteFill
         style={{
-          fontFamily: headlineFamily,
-          padding: '74px 60px 64px',
+          fontFamily: posterFont,
+          padding: '64px 52px 72px',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
+          alignItems: 'center',
           overflow: 'hidden',
+          background: '#F5EDE0',
         }}
       >
         <Img
@@ -54,106 +70,316 @@ const Cover3x4Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
             objectFit: 'cover',
           }}
         />
-        {/* Localized light upper halo so artwork below remains 100% vivid */}
+        {/* Diagonal warm morning sunbeam glow */}
         <AbsoluteFill
           style={{
             background:
-              'linear-gradient(180deg, rgba(251,247,238,0.88) 0%, rgba(251,247,238,0.42) 34%, rgba(251,247,238,0.0) 54%, rgba(15,23,42,0.0) 76%, rgba(15,23,42,0.42) 100%)',
+              'radial-gradient(ellipse at 22% 10%, rgba(255,248,232,0.42) 0%, transparent 56%)',
+            pointerEvents: 'none',
+          }}
+        />
+        {/* Upper warm alabaster veil */}
+        <AbsoluteFill
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(248,242,232,0.92) 0%, rgba(248,242,232,0.78) 40%, rgba(248,242,232,0.14) 64%, rgba(248,242,232,0.0) 78%)',
+            pointerEvents: 'none',
           }}
         />
 
-        <div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: 18 }}>
+        {/* Top Luxury Editorial Slanted Mega-Headline Stack */}
+        <div
+          style={{
+            position: 'relative',
+            zIndex: 12,
+            width: '92%',
+            marginTop: 8,
+            transform: 'rotate(-3.2deg) skewX(-4deg)',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+          }}
+        >
+          {/* Refined eyebrow tag */}
           <div
             style={{
-              alignSelf: 'flex-start',
-              padding: '10px 22px',
-              borderRadius: 12,
-              background: '#FFFFFF',
-              border: '2px solid #334155',
-              boxShadow: '4px 5px 0 rgba(30,41,59,0.16)',
-              fontSize: 25,
-              fontWeight: 800,
-              color: '#334155',
+              marginBottom: 14,
+              padding: '6px 18px',
+              borderRadius: 999,
+              background: 'rgba(255, 252, 246, 0.80)',
+              border: '1px solid rgba(28, 25, 23, 0.14)',
+              fontSize: 22,
+              fontWeight: 700,
+              color: '#57534E',
+              letterSpacing: '0.03em',
             }}
           >
             {data.meta.episodeTag}
           </div>
 
-          <div
-            style={{
-              fontSize: 94,
-              fontWeight: 900,
-              lineHeight: 1.12,
-              color: '#0F172A',
-              letterSpacing: '-0.02em',
-              textShadow: '0 3px 0 #FFFFFF, 0 6px 24px rgba(255,255,255,0.9)',
-            }}
+          {/* Graceful slim marigold burst rays top-right */}
+          <svg
+            width="54"
+            height="54"
+            viewBox="0 0 64 64"
+            style={{ position: 'absolute', top: 24, right: 140, pointerEvents: 'none' }}
           >
-            {data.meta.verticalHookLine1}
-          </div>
+            <path d="M16 46 L46 16 M28 54 L56 36 M8 34 L24 6" stroke="#F59E0B" strokeWidth="4.2" strokeLinecap="round" />
+          </svg>
 
-          <div
-            style={{
-              fontSize: 74,
-              fontWeight: 900,
-              lineHeight: 1.16,
-              color: theme.accent,
-              textShadow: '0 3px 0 #FFFFFF, 0 6px 20px rgba(255,255,255,0.92)',
-            }}
-          >
-            {data.meta.verticalHookLine2}
-          </div>
-
-          {data.meta.coverSticker && (
+          {hl1 && (
             <div
               style={{
-                alignSelf: 'flex-start',
-                marginTop: 6,
-                padding: '12px 28px',
-                borderRadius: 14,
-                background: theme.accent,
-                border: '3px solid #1E293B',
-                boxShadow: '5px 6px 0 #1E293B',
-                color: '#FFFFFF',
-                fontSize: 34,
+                fontSize: 118,
                 fontWeight: 900,
-                transform: 'rotate(-2.2deg)',
+                lineHeight: 1.05,
+                color: '#181512',
+                letterSpacing: '-0.025em',
+                textShadow: '0 2px 0 rgba(255,255,255,0.65)',
               }}
             >
-              {data.meta.coverSticker}
+              {hl1}
+            </div>
+          )}
+
+          {hl2 && (
+            <div
+              style={{
+                fontSize: 146,
+                fontWeight: 900,
+                lineHeight: 1.02,
+                color: '#181512',
+                letterSpacing: '-0.035em',
+                textShadow: '0 2px 0 rgba(255,255,255,0.65)',
+              }}
+            >
+              {hl2}
+            </div>
+          )}
+
+          {punchline && (
+            <div
+              style={{
+                marginTop: 18,
+                padding: '14px 32px',
+                borderRadius: 18,
+                background: 'linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%)',
+                boxShadow:
+                  '0 14px 32px rgba(217, 119, 6, 0.26), inset 0 1.5px 0 rgba(255,255,255,0.48)',
+                fontSize: 78,
+                fontWeight: 900,
+                lineHeight: 1.1,
+                color: '#181512',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {punchline}
+            </div>
+          )}
+
+          {subhook && (
+            <div
+              style={{
+                marginTop: 22,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 14,
+                paddingLeft: 4,
+              }}
+            >
+              <div
+                style={{
+                  width: 36,
+                  height: 36,
+                  borderRadius: '50%',
+                  background: '#1C1917',
+                  boxShadow: '0 4px 10px rgba(28,25,23,0.22)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
+              >
+                <svg width="15" height="15" viewBox="0 0 16 16">
+                  <polygon points="5,3 14,8 5,13" fill="#FFFFFF" />
+                </svg>
+              </div>
+              <span style={{ fontSize: 35, fontWeight: 800, color: '#292524' }}>
+                {subhook}
+              </span>
             </div>
           )}
         </div>
 
-        {/* Compact floating bottom chapter pills (unobtrusive so bottom artwork breathes) */}
+        {/* Bottom 3D Ceramic-Alabaster Tabletop Display Stand (right-offset to clear left mug) */}
         <div
           style={{
             position: 'relative',
-            zIndex: 10,
+            alignSelf: 'flex-end',
+            width: 780,
+            transform: 'perspective(1500px) rotateY(-2.4deg) rotateX(1deg)',
+            transformOrigin: 'center bottom',
             display: 'flex',
-            flexWrap: 'wrap',
-            gap: 12,
+            flexDirection: 'column',
+            alignItems: 'center',
+            zIndex: 10,
+            marginBottom: 28,
           }}
         >
-          {data.chapters.slice(0, 3).map((ch) => (
+          {/* Graceful slim marigold burst rays top-left */}
+          <svg
+            width="54"
+            height="54"
+            viewBox="0 0 64 64"
+            style={{ position: 'absolute', top: -34, left: -24, pointerEvents: 'none' }}
+          >
+            <path d="M48 44 L18 14 M36 52 L10 34 M56 34 L40 6" stroke="#F59E0B" strokeWidth="4.2" strokeLinecap="round" />
+          </svg>
+
+          <div
+            style={{
+              position: 'relative',
+              width: '100%',
+              padding: '34px 36px 38px',
+              borderRadius: 32,
+              background: 'linear-gradient(148deg, #FFFDF9 0%, #F8F4ED 58%, #F1EBE1 100%)',
+              border: '1.5px solid rgba(255,255,255,0.95)',
+              boxShadow:
+                '0 34px 72px rgba(42,28,14,0.20), 0 10px 22px rgba(42,28,14,0.10), 0 0 0 1px rgba(68,54,40,0.08), inset 0 2px 0 rgba(255,255,255,0.95)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 24,
+              overflow: 'hidden',
+            }}
+          >
             <div
-              key={ch.id}
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 10,
-                padding: '11px 20px',
-                borderRadius: 12,
-                background: 'rgba(255,253,248,0.94)',
-                border: '2px solid #334155',
-                boxShadow: '3px 4px 0 rgba(30,41,59,0.2)',
+                position: 'absolute',
+                inset: 0,
+                background:
+                  'linear-gradient(128deg, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0.0) 38%)',
+                pointerEvents: 'none',
               }}
-            >
-              <span style={{ fontSize: 20, fontWeight: 900, color: theme.accent }}>{ch.number}</span>
-              <span style={{ fontSize: 23, fontWeight: 800, color: '#1E293B' }}>{ch.title}</span>
+            />
+
+            <div style={{ position: 'relative', zIndex: 2, width: '88%', display: 'flex', alignItems: 'center', gap: 16 }}>
+              <div style={{ flex: 1, height: 1, background: 'rgba(28,25,23,0.14)' }} />
+              <span style={{ fontSize: 25, fontWeight: 700, color: '#44403C', letterSpacing: '0.04em' }}>
+                {kicker}
+              </span>
+              <div style={{ flex: 1, height: 1, background: 'rgba(28,25,23,0.14)' }} />
             </div>
-          ))}
+
+            <div style={{ position: 'relative', zIndex: 2, width: '100%', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 18 }}>
+              {cards.map((card, idx) => {
+                const isHl = Boolean(card.highlighted);
+                const iconSrcResolved = card.iconSrc
+                  ? card.iconSrc.startsWith('http')
+                    ? card.iconSrc
+                    : staticFile(card.iconSrc)
+                  : null;
+                const isMonoIcon = !isHl && idx === 0;
+                return (
+                  <div
+                    key={`${card.name}-${idx}`}
+                    style={{
+                      height: 222,
+                      borderRadius: 24,
+                      background: isHl
+                        ? 'linear-gradient(180deg, #F2F7FF 0%, #E7F0FF 100%)'
+                        : 'linear-gradient(180deg, #FFFFFF 0%, #FCFAF6 100%)',
+                      border: isHl ? '1.5px solid rgba(37,99,235,0.22)' : '1px solid rgba(28,25,23,0.07)',
+                      boxShadow: isHl
+                        ? '0 18px 38px rgba(37, 99, 235, 0.14), inset 0 1.5px 0 rgba(255,255,255,0.95)'
+                        : '0 8px 20px rgba(42, 28, 14, 0.06), inset 0 1.5px 0 rgba(255,255,255,0.95)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 16,
+                      padding: '14px 10px',
+                    }}
+                  >
+                    {iconSrcResolved ? (
+                      <Img
+                        src={iconSrcResolved}
+                        style={{
+                          width: 92,
+                          height: 92,
+                          objectFit: 'contain',
+                          filter: isMonoIcon ? 'brightness(0) opacity(0.86)' : undefined,
+                        }}
+                      />
+                    ) : (
+                      <div
+                        style={{
+                          width: 84,
+                          height: 84,
+                          borderRadius: 20,
+                          background: isHl ? theme.accent : '#F3EDE3',
+                          color: isHl ? '#FFFFFF' : '#1C1917',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: 36,
+                          fontWeight: 900,
+                        }}
+                      >
+                        0{idx + 1}
+                      </div>
+                    )}
+                    <span style={{ fontSize: 29, fontWeight: 800, color: isHl ? '#1E3A8A' : '#1C1917', whiteSpace: 'nowrap' }}>
+                      {card.name}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div
+            style={{
+              width: '78%',
+              height: 26,
+              marginTop: -4,
+              borderRadius: '0 0 16px 16px',
+              background: 'linear-gradient(180deg, #E2C294 0%, #C99D66 58%, #B0824C 100%)',
+              boxShadow:
+                'inset 0 2px 4px rgba(40,25,10,0.22), 0 5px 10px rgba(32,20,8,0.34), 0 22px 44px rgba(42,26,10,0.22)',
+            }}
+          />
+          <div
+            style={{
+              width: '72%',
+              height: 10,
+              marginTop: 4,
+              borderRadius: '50%',
+              background: 'linear-gradient(90deg, transparent 0%, rgba(255,244,224,0.24) 50%, transparent 100%)',
+              filter: 'blur(3px)',
+            }}
+          />
         </div>
+
+        {/* Unified Analog Print Film Grain */}
+        <svg
+          width="100%"
+          height="100%"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            opacity: 0.032,
+            mixBlendMode: 'multiply',
+            pointerEvents: 'none',
+            zIndex: 30,
+          }}
+        >
+          <filter id="cover3x4-film-grain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="3" stitchTiles="stitch" />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#cover3x4-film-grain)" />
+        </svg>
       </AbsoluteFill>
     );
   }

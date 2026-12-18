@@ -103,6 +103,20 @@ export const StoryboardDataSchema = z.object({
     coverBadge: z.string().optional(),
     coverStyle: z.enum(['standard', 'poster']).optional(),
     coverSticker: z.string().optional(),
+    coverKicker: z.string().optional(),
+    coverHeadlineLine1: z.string().optional(),
+    coverHeadlineLine2: z.string().optional(),
+    coverPunchline: z.string().optional(),
+    coverSubhook: z.string().optional(),
+    coverCards: z
+      .array(
+        z.object({
+          name: z.string(),
+          iconSrc: z.string().optional(),
+          highlighted: z.boolean().optional(),
+        }),
+      )
+      .optional(),
   }),
   chapters: z.array(
     z.object({

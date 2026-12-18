@@ -336,14 +336,14 @@ def install_environment(workspace: Path, device_pref: str = "auto", mirror: str 
 
     fonts_dir = studio_dir / "public" / "fonts"
     fonts_dir.mkdir(parents=True, exist_ok=True)
-    if os.name == "nt" and not (fonts_dir / "Alibaba-PuHuiTi-Regular.otf").is_file():
+    if os.name == "nt":
         for cand in [
             Path("C:/Windows/Fonts/Alibaba-PuHuiTi-Regular.otf"),
             Path("C:/Windows/Fonts/NotoSansSC-VF.ttf"),
         ]:
-            if cand.is_file():
-                shutil.copy2(cand, fonts_dir / cand.name)
-                break
+            dst_font = fonts_dir / cand.name
+            if cand.is_file() and not dst_font.is_file():
+                shutil.copy2(cand, dst_font)
 
     return detect_environment(ws, device_pref=device_pref)
 

@@ -226,22 +226,29 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({
 
   if (styleMode === 'soft-paper' || subChrome === 'soft-paper') {
     const isWarmPaper = theme.styleProfile.chrome === 'editorial-paper';
+    const isIvorySilk = theme.id === 'ivory-editorial';
     const inkColor = isWarmPaper ? '#1E293B' : theme.isDark ? '#F8FAFC' : theme.inkPrimary;
     const pillBg = isWarmPaper
       ? 'rgba(255, 253, 248, 0.94)'
-      : theme.isDark
-        ? 'rgba(15, 23, 42, 0.78)'
-        : 'rgba(255, 255, 255, 0.86)';
+      : isIvorySilk
+        ? 'rgba(255, 252, 246, 0.88)'
+        : theme.isDark
+          ? 'rgba(15, 23, 42, 0.78)'
+          : 'rgba(255, 255, 255, 0.86)';
     const pillShadow = isWarmPaper
       ? '0 0 36px 14px rgba(251, 247, 238, 0.96), 0 8px 24px rgba(30, 41, 59, 0.05)'
-      : theme.isDark
-        ? '0 12px 32px rgba(0, 0, 0, 0.28)'
-        : '0 12px 32px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95)';
+      : isIvorySilk
+        ? '0 12px 32px rgba(28, 25, 23, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95)'
+        : theme.isDark
+          ? '0 12px 32px rgba(0, 0, 0, 0.28)'
+          : '0 12px 32px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95)';
     const pillBorder = isWarmPaper
       ? undefined
-      : theme.isDark
-        ? '1px solid rgba(255, 255, 255, 0.14)'
-        : '1px solid rgba(255, 255, 255, 0.92)';
+      : isIvorySilk
+        ? '1px solid rgba(28, 25, 23, 0.08)'
+        : theme.isDark
+          ? '1px solid rgba(255, 255, 255, 0.14)'
+          : '1px solid rgba(255, 255, 255, 0.92)';
 
     return (
       <div

@@ -45,6 +45,18 @@ export interface StoryboardMeta {
   coverStyle?: 'standard' | 'poster';
   /** Angled high-contrast sticker pill rendered on poster covers */
   coverSticker?: string;
+  /** Poster display-stand kicker text */
+  coverKicker?: string;
+  /** Bold display headline line 1 for poster covers */
+  coverHeadlineLine1?: string;
+  /** Bold display headline line 2 for poster covers */
+  coverHeadlineLine2?: string;
+  /** High-contrast highlight punchline bar for poster covers */
+  coverPunchline?: string;
+  /** Sub-hook line below punchline bar with play badge */
+  coverSubhook?: string;
+  /** 3 square icon tiles rendered inside the physical display stand on poster covers */
+  coverCards?: { name: string; iconSrc?: string; highlighted?: boolean }[];
 }
 
 export interface ChapterItem {

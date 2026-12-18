@@ -68,19 +68,26 @@ export const LogoStripOverlay: React.FC<{
               </div>
             )}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: isPortrait ? 14 : 18, flexWrap: 'wrap' }}>
-              {strip.items.map((item, idx) => {
-                const itemAtFrame =
-                  item.atSec !== undefined
-                    ? Math.max(atFrame, Math.round((item.atSec - sceneStartSec) * fps))
-                    : atFrame + idx * MOTION_RECIPES.pillPop.staggerFrames;
-
-                const pop = spring({
-                  frame: Math.max(0, frame - itemAtFrame),
-                  fps,
-                  config: MOTION_RECIPES.pillPop.config,
+              {(() => {
+                const itemFrames: number[] = [];
+                strip.items.forEach((it, i) => {
+                  const prev = i > 0 ? itemFrames[i - 1] : atFrame - MOTION_RECIPES.pillPop.staggerFrames;
+                  const anchored =
+                    it.atSec !== undefined
+                      ? Math.max(atFrame, Math.round((it.atSec - sceneStartSec) * fps))
+                      : prev + MOTION_RECIPES.pillPop.staggerFrames;
+                  itemFrames.push(Math.max(i > 0 ? prev + 3 : atFrame, anchored));
                 });
 
-                if (frame < itemAtFrame) return null;
+                return strip.items.map((item, idx) => {
+                  const itemAtFrame = itemFrames[idx];
+                  const pop = spring({
+                    frame: Math.max(0, frame - itemAtFrame),
+                    fps,
+                    config: MOTION_RECIPES.pillPop.config,
+                  });
+
+                  if (frame < itemAtFrame) return null;
 
                 const iconUrl = item.iconSrc
                   ? item.iconSrc.startsWith('http')
@@ -135,8 +142,9 @@ export const LogoStripOverlay: React.FC<{
                       {item.name}
                     </span>
                   </GlassPanel>
-                );
-              })}
+                  );
+                });
+              })()}
             </div>
           </div>
         );

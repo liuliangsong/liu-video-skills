@@ -9,7 +9,7 @@ const SILK_PALETTES: Record<ThemeId, [string, string, string, string]> = {
   'linear-dark': ['#0A0B0F', '#13182A', '#1E1B4B', '#0C2A45'],
   'apple-light': ['#F8F9FB', '#ECEFF4', '#E2E8F0', '#E0F2FE'],
   'warm-graphite': ['#141413', '#221E18', '#2D2416', '#3B2814'],
-  'ivory-editorial': ['#FAF8F3', '#F3ECE0', '#F7E4D8', '#EFE7D8'],
+  'ivory-editorial': ['#FAF7F0', '#F5EFE3', '#F9E8DB', '#F3EFE4'],
   'monochrome-vercel': ['#000000', '#09090B', '#141417', '#200D10'],
   'vision-glass': ['#F6F9FE', '#DCEBFE', '#EAE6FE', '#FCE7F3'],
   'emerald-lab': ['#080D0B', '#0D1F18', '#102B22', '#072B24'],
