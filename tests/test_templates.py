@@ -61,6 +61,8 @@ class TemplatesRepoTests(unittest.TestCase):
                 "references/motion-recipes.md",
                 "templates/studio/package.json",
                 "templates/studio/src/Root.tsx",
+                "templates/studio/src/compositions/Cover3x4.tsx",
+                "templates/studio/src/compositions/Cover16x9.tsx",
                 "templates/studio/src/types/storyboardSchema.ts",
                 "templates/studio/src/theme/fonts.ts",
                 "templates/studio/src/theme/motionRecipes.ts",
@@ -134,6 +136,8 @@ class TemplatesRepoTests(unittest.TestCase):
             "src/components/DepthParallaxPlate.tsx",
             "src/components/RiveBadge.tsx",
             "src/components/CinematicAudioLayer.tsx",
+            "src/compositions/Cover3x4.tsx",
+            "src/compositions/Cover16x9.tsx",
             "src/theme/fonts.ts",
             "src/theme/motionRecipes.ts",
             "src/types/storyboardSchema.ts",
@@ -154,6 +158,10 @@ class TemplatesRepoTests(unittest.TestCase):
             self.assertIn("@remotion/media", txt, f"{tsx_rel} should import Audio/Video from @remotion/media")
         for script_name in ["enhance_audio.py", "record_browser.py", "capture_window.py", "gen_depth.py", "gen_blender_3d.py", "gen_image_comfyui.py", "remove_bg.py", "fetch_assets.py", "resolve_anchors.py", "detect_retakes.py", "export_nle.py"]:
             self.assertTrue((PIPELINE_DIR / script_name).is_file(), f"Missing pipeline script: {script_name}")
+        comfy_py = (PIPELINE_DIR / "gen_image_comfyui.py").read_text(encoding="utf-8")
+        self.assertIn("STYLE_PRESETS", comfy_py)
+        self.assertIn('"anime"', comfy_py)
+        self.assertIn('"realistic"', comfy_py)
 
         demo = json.loads((STUDIO_DIR / "src" / "data" / "demo-storyboard.json").read_text(encoding="utf-8"))
         self.assertIn("meta", demo)

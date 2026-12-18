@@ -9,7 +9,7 @@ description: >-
 All 7 theme skills run on the **same unified VisionGlass 10.0 + 8.1 Studio Pro Multi-Engine Pipeline**, while each template enforces its own **independent architectural design system** (`ThemeStyleProfile`: bespoke card chrome, typography family, layout alignment, backdrop geometry, subtitle chrome, and transition style) locked to `theme: "linear-dark"` and `--theme linear-dark`:
 
 - **10.0 Broadcast Audio & Chinese ASR (`enhance_audio.py` + `transcribe.py` + `cut_audio.py`)**: DeepFilterNet3 (`48kHz`) speech enhancement + FunASR `paraformer-zh` (`fsmn-vad` + `ct-punc` + hotwords) + `SequenceMatcher` corrected-text alignment (`words[]` always matches edited Chinese/English subtitles).
-- **10.0 Z-Image-Turbo GGUF & Automatic Cutout (`gen_image_comfyui.py --cutout` + `remove_bg.py`)**: local RTX 4060 `Z-Image-Turbo` GGUF (`ComfyUI-GGUF`) + `rembg` (`birefnet-general`) produces floating transparent RGBA props matched to `--theme` palettes.
+- **10.0 Z-Image-Turbo GGUF & Cover System (`gen_image_comfyui.py --style anime|realistic|editorial|cutout` + `remove_bg.py` + `Cover3x4`/`Cover16x9`)**: local RTX 4060 `Z-Image-Turbo` GGUF (`ComfyUI-GGUF`) supports full anime editorial scenes (`--style anime`), 35mm realistic photography (`--style realistic`), and `birefnet-general` transparent cutout props (`--cutout`), plus hero-artwork 3:4 & 16:9 covers (`meta.coverImageSrc`, `meta.coverImage16x9Src`).
 - **10.0 True 3D Linkage (`SceneRenderer.tsx`, `ImageCalloutOverlay.tsx`, `SemanticFxOverlay.tsx`)**: coordinated `FocusPullStage` blurs/recedes background cards during active callouts; real canvas quadratic Bezier pointer arrows + pulse target rings link props to exact subjects; `SemanticFxOverlay` drives dramatic `"jargon-flood"` terminology crowd-ins & beat-synced `"clean-sweep"` implosions.
 - **9.0 Word Karaoke & Retake AI (`cut_audio.py` + `detect_retakes.py` + `@remotion/captions`)**: clause-level split detects repeated takes, fillers, and verbal delete cues (`"删掉这句话"`), preserves/aligns `words[]` timestamps, and lights up the active spoken word in `SubtitleBar`.
 - **9.0 Spoken-Word Picture Guidance (`resolve_anchors.py` + `fetch_assets.py`)**: binds `ImageCalloutOverlay`, `LogoStripOverlay`, and `SemanticFxOverlay` via `"atWord"` / `"clearAtWord"`, calibrated with OpenMotion `motionRecipes.ts`.
@@ -39,8 +39,8 @@ python ./scripts/setup_env.py --check --workspace <workspace> --json
 
 ## Steps 1–5: Production Workflow
 
-1. **Generate Theme-Matched 3D B-Roll, Z-Image Cutouts, Icons & Captures**:
-   - RTX Z-Image-Turbo transparent cutout prop: `<venv-python> ./scripts/gen_image_comfyui.py --theme linear-dark --cutout --prompt "..." --out <out.png>`
+1. **Generate Theme-Matched 3D B-Roll, Z-Image Illustrations (`anime` / `realistic` / `cutout`), Icons & Captures**:
+   - RTX Z-Image-Turbo anime / realistic scene or cutout prop: `<venv-python> ./scripts/gen_image_comfyui.py --theme linear-dark --style anime|realistic|cutout --prompt "..." --out <out.png>`
    - Free brand SVGs & Iconify icons: `<venv-python> ./scripts/fetch_assets.py --plan-from aligned_captions.json --brands ... --out-dir <icons_dir>`
    - RTX Cycles 3D B-roll: `<venv-python> ./scripts/gen_blender_3d.py --preset prism-orbit --theme linear-dark --out <out.mp4>`
    - Browser walkthrough MP4 + DOM `focusCues`: `<venv-python> ./scripts/record_browser.py ...`
@@ -49,4 +49,4 @@ python ./scripts/setup_env.py --check --workspace <workspace> --json
 2. **Enhance Voiceover, Transcribe & Auto-Detect Retakes (`scripts/enhance_audio.py`, `scripts/transcribe.py`, `scripts/detect_retakes.py`)**: DeepFilterNet3 speech enhancement + RTX GPU FunASR `paraformer-zh` + auto retake/filler/delete-cue detection (`edl_suggested.json`).
 3. **Cut Flubs & Sidechain BGM (`scripts/cut_audio.py`, `scripts/mix_audio.py`)**: produce `clean.wav`, word-timed `aligned_captions.json`, and `mixed_master.wav`.
 4. **Author `storyboard.json`, Resolve Voice Anchors & Export NLE (`scripts/resolve_anchors.py`, `scripts/export_nle.py`)**: bind `atWord` callouts/logos, see [storyboard-schema.md](./references/storyboard-schema.md), [motion-recipes.md](./references/motion-recipes.md), and [design-tokens.md](./references/design-tokens.md).
-5. **Typecheck, Visual Audit & Render**: `pnpm run typecheck`, inspect preview stills via `read_file`, then render `Vertical9x16`, `Master16x9`, and `Cover3x4`.
+5. **Typecheck, Visual Audit & Render**: `pnpm run typecheck`, inspect preview stills & covers via `read_file`, then render `Vertical9x16`, `Master16x9`, `Cover3x4`, and `Cover16x9`.

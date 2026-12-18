@@ -114,7 +114,9 @@
 
 ## 3. VisionGlass 10.0 + 8.1 Studio Pro Capabilities Reference
 - **10.0 Broadcast Audio & Chinese Precision ASR (`enhance_audio.py` + `transcribe.py` + `cut_audio.py`)**: DeepFilterNet3 (`48kHz`) speech enhancement + FunASR `paraformer-zh` (`fsmn-vad` + `ct-punc` + hotwords) + `SequenceMatcher` corrected-text word re-alignment (`words[]` always matches edited Chinese/English captions cleanly).
-- **10.0 Z-Image-Turbo GGUF & Automatic Cutout (`gen_image_comfyui.py --cutout` + `remove_bg.py`)**: local RTX 4060 `Z-Image-Turbo` GGUF (`ComfyUI-GGUF`, `Qwen3-4B`, `ae.safetensors`) + `rembg` (`birefnet-general`) outputs floating transparent RGBA props without boxy backgrounds.
+- **10.0 Z-Image-Turbo GGUF Style Presets & Cover System (`gen_image_comfyui.py --style anime|realistic|editorial|cutout` + `Cover3x4` + `Cover16x9`)**:
+  - `--style anime` generates Makoto Shinkai luminous editorial anime key visuals; `--style realistic` generates 35mm shallow-DoF lifestyle photography; `--cutout` / `--style cutout` strips background via `rembg` (`birefnet-general`) into transparent RGBA floating props.
+  - `meta.coverImageSrc` (3:4) and `meta.coverImage16x9Src` (16:9) plus optional `meta.coverBadge` power full-bleed hero artwork covers rendered via `npx remotion still Cover3x4` (`1080x1440`) and `npx remotion still Cover16x9` (`1920x1080`).
 - **10.0 True 3D Linkage (`SceneRenderer.tsx`, `ImageCalloutOverlay.tsx`, `SemanticFxOverlay.tsx`)**:
   - `imageCallouts[].cutout: true` renders floating transparent PNGs with colored drop-shadow & gentle levitation; `focusPull: true` scales & subtly blurs background main stage while active.
   - `imageCallouts[].arrowToPct: { x, y }` computes exact full-canvas quadratic Bezier coordinates + moving vector arrowhead + pulsing target ring.

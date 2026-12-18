@@ -7,6 +7,7 @@ import { loadStudioFonts } from './theme/fonts';
 import { Master16x9 } from './compositions/Master16x9';
 import { Vertical9x16 } from './compositions/Vertical9x16';
 import { Cover3x4 } from './compositions/Cover3x4';
+import { Cover16x9 } from './compositions/Cover16x9';
 
 loadStudioFonts();
 
@@ -67,6 +68,14 @@ export const RemotionRoot: React.FC = () => {
         component={Cover3x4}
         width={1080}
         height={1440}
+        schema={CompositionPropsSchema}
+        defaultProps={{ data }}
+      />
+      <Still
+        id="Cover16x9"
+        component={Cover16x9}
+        width={1920}
+        height={1080}
         schema={CompositionPropsSchema}
         defaultProps={{ data }}
       />

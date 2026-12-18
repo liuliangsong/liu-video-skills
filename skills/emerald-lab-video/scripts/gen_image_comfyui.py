@@ -16,6 +16,29 @@ from pathlib import Path
 from typing import Any
 
 
+THEME_PALETTES: dict[str, str] = {
+    "linear-dark": "color palette harmony of deep obsidian #0A0B0F, electric cyan #38BDF8, and indigo glass",
+    "apple-light": "color palette harmony of warm porcelain white #F5F5F7, clean titanium silver, and Klein blue #0066CC",
+    "warm-graphite": "color palette harmony of warm matte charcoal #141413, cream highlights, and champagne amber #F59E0B",
+    "ivory-editorial": "color palette harmony of Swiss ivory paper #FAF8F3, warm charcoal ink, and vermilion #E14D2A",
+    "monochrome-vercel": "color palette harmony of pitch black #000000, pure crisp white, and signal red #EF4444",
+    "vision-glass": "color palette harmony of airy porcelain white, soft periwinkle blue #EEF2F9, and luminous sapphire accents #2563EB",
+    "emerald-lab": "color palette harmony of deep emerald charcoal #080D0B and luminous mint green #34D399",
+}
+
+STYLE_PRESETS: dict[str, str] = {
+    "anime": (
+        "high-craft modern Japanese anime editorial illustration, Makoto Shinkai inspired luminous atmospheric lighting, "
+        "crisp clean cel-shaded linework, expressive anime character and detailed environment, rich translucent light rays, "
+        "8k anime key visual, no text, no watermark"
+    ),
+    "realistic": (
+        "cinematic photorealistic editorial photography, natural directional studio sunlight, 35mm lens shallow depth of field, "
+        "authentic modern minimalist workspace lifestyle scene, crisp micro-textures, magazine editorial color grading, "
+        "no text, no watermark"
+    ),
+}
+
 THEME_ART_DIRECTIONS: dict[str, str] = {
     "linear-dark": (
         "dark obsidian space background #0A0B0F, electric cyan rim glow #38BDF8, "
@@ -253,6 +276,7 @@ def generate_image(
     prompt: str,
     out_path: Path,
     theme: str = "vision-glass",
+    style: str = "editorial",
     comfy_dir: Path = Path(r"E:\ComfyUI"),
     base_url: str = "http://127.0.0.1:8188",
     ckpt: str | None = None,
@@ -267,6 +291,8 @@ def generate_image(
     """Submit prompt to local ComfyUI (Z-Image-Turbo GGUF preferred) and optionally strip background."""
     proc: subprocess.Popen[bytes] | None = None
     zimage_assets = None if ckpt else find_zimage_assets(comfy_dir)
+    if style == "cutout":
+        cutout = True
 
     if width is None or height is None:
         w = 768 if cutout else 896
@@ -301,6 +327,9 @@ def generate_image(
 
         if cutout:
             art_dir = CUTOUT_OBJECT_DIRECTIONS.get(theme, CUTOUT_OBJECT_DIRECTIONS["vision-glass"])
+        elif style in STYLE_PRESETS:
+            palette = THEME_PALETTES.get(theme, THEME_PALETTES["vision-glass"])
+            art_dir = f"{STYLE_PRESETS[style]}, {palette}"
         else:
             art_dir = THEME_ART_DIRECTIONS.get(theme, THEME_ART_DIRECTIONS["vision-glass"])
         full_prompt = f"{prompt}, {art_dir}"
@@ -375,6 +404,12 @@ def main() -> None:
     parser.add_argument("--prompt", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--theme", default="vision-glass")
+    parser.add_argument(
+        "--style",
+        default="editorial",
+        choices=["editorial", "anime", "realistic", "cutout"],
+        help="Illustration art direction preset: editorial, anime, realistic, or cutout",
+    )
     parser.add_argument("--comfy-dir", default=r"E:\ComfyUI")
     parser.add_argument("--url", default="http://127.0.0.1:8188")
     parser.add_argument("--ckpt", default=None)
@@ -391,6 +426,7 @@ def main() -> None:
         prompt=args.prompt,
         out_path=Path(args.out).resolve(),
         theme=args.theme,
+        style=args.style,
         comfy_dir=Path(args.comfy_dir).resolve(),
         base_url=args.url,
         ckpt=args.ckpt,

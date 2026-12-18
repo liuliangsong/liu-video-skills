@@ -92,6 +92,9 @@ export const StoryboardDataSchema = z.object({
     enableSfx: z.boolean().optional(),
     subtitleStyle: z.enum(['dark-pill', 'light-glass', 'minimal']).optional(),
     audioBeats: z.array(AudioBeatSchema).optional(),
+    coverImageSrc: z.string().optional(),
+    coverImage16x9Src: z.string().optional(),
+    coverBadge: z.string().optional(),
   }),
   chapters: z.array(
     z.object({

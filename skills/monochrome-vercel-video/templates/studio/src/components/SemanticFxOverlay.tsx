@@ -22,8 +22,8 @@ const PORTRAIT_PILL_LAYOUT: PillAnchor[] = [
   { xPct: 82, yPct: 42, rotDeg: -5, fromX: 250, fromY: 10, tone: 'alert' },
   { xPct: 20, yPct: 55, rotDeg: -4, fromX: -220, fromY: 120, tone: 'alert' },
   { xPct: 79, yPct: 54, rotDeg: 6, fromX: 230, fromY: 110, tone: 'accent' },
-  { xPct: 49, yPct: 35, rotDeg: -3, fromX: 0, fromY: -180, tone: 'alert' },
-  { xPct: 51, yPct: 49, rotDeg: 3, fromX: 0, fromY: 160, tone: 'accent' },
+  { xPct: 49, yPct: 27, rotDeg: -3, fromX: 0, fromY: -180, tone: 'alert' },
+  { xPct: 36, yPct: 57, rotDeg: 3, fromX: -120, fromY: 160, tone: 'accent' },
 ];
 
 const LANDSCAPE_PILL_LAYOUT: PillAnchor[] = [

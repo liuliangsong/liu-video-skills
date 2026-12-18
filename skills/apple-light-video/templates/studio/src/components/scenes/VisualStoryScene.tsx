@@ -118,7 +118,7 @@ export const VisualStoryScene: React.FC<VisualStoryProps> = ({
       {/* Editorial Typography + Floating Glass Chips */}
       <AbsoluteFill
         style={{
-          padding: isPortrait ? '205px 56px 560px' : '96px 120px 150px',
+          padding: isPortrait ? '200px 56px 595px' : '96px 120px 150px',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',

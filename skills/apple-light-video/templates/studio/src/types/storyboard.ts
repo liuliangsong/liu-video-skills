@@ -35,6 +35,12 @@ export interface StoryboardMeta {
   enableSfx?: boolean;
   subtitleStyle?: SubtitleStyleMode;
   audioBeats?: AudioBeatCue[];
+  /** Optional hero artwork path under public/ for Cover3x4 (3:4) */
+  coverImageSrc?: string;
+  /** Optional wide hero artwork path under public/ for Cover16x9 (16:9) */
+  coverImage16x9Src?: string;
+  /** Custom footer/badge label shown on cover cards */
+  coverBadge?: string;
 }
 
 export interface ChapterItem {

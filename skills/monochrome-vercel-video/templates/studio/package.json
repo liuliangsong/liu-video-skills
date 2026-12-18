@@ -8,6 +8,7 @@
     "render:16x9": "remotion render Master16x9 out/master_16x9.mp4",
     "render:9x16": "remotion render Vertical9x16 out/vertical_9x16.mp4",
     "render:cover": "remotion still Cover3x4 out/cover_3x4.png",
+    "render:cover16x9": "remotion still Cover16x9 out/cover_16x9.png",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
