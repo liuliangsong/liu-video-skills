@@ -23,6 +23,8 @@ const Vertical9x16Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
   const activeChapter =
     data.chapters.find((c) => tSec >= c.startSec && tSec <= c.endSec) ?? data.chapters[0];
   const isDarkChrome = theme.isDark;
+  const isEditorialPaper =
+    theme.styleProfile.chrome === 'editorial-paper' || data.meta.subtitleStyle === 'soft-paper';
 
   return (
     <AbsoluteFill style={{ fontFamily: VISION_GLASS.fonts.sans }}>
@@ -100,40 +102,42 @@ const Vertical9x16Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
           </span>
         </div>
 
-        {/* Sleek 4-Segment Chapter Bar */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, width: 220 }}>
-          {data.chapters.map((ch) => {
-            const isActive = ch.id === activeChapter?.id;
-            const isDone = tSec > ch.endSec;
-            const segProgress = isDone
-              ? 100
-              : isActive
-                ? Math.min(100, Math.max(8, ((tSec - ch.startSec) / Math.max(ch.endSec - ch.startSec, 0.1)) * 100))
-                : 0;
-            const segRadius = theme.styleProfile.badgeRadius > 12 ? 99 : 2;
-            return (
-              <div
-                key={ch.id}
-                style={{
-                  flex: 1,
-                  height: 7,
-                  borderRadius: segRadius,
-                  background: isDarkChrome ? 'rgba(255,255,255,0.18)' : 'rgba(15,23,42,0.12)',
-                  overflow: 'hidden',
-                }}
-              >
+        {/* Sleek 4-Segment Chapter Bar (omitted in restrained editorial-paper mode) */}
+        {!isEditorialPaper && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, width: 220 }}>
+            {data.chapters.map((ch) => {
+              const isActive = ch.id === activeChapter?.id;
+              const isDone = tSec > ch.endSec;
+              const segProgress = isDone
+                ? 100
+                : isActive
+                  ? Math.min(100, Math.max(8, ((tSec - ch.startSec) / Math.max(ch.endSec - ch.startSec, 0.1)) * 100))
+                  : 0;
+              const segRadius = theme.styleProfile.badgeRadius > 12 ? 99 : 2;
+              return (
                 <div
+                  key={ch.id}
                   style={{
-                    width: `${segProgress}%`,
-                    height: '100%',
+                    flex: 1,
+                    height: 7,
                     borderRadius: segRadius,
-                    background: isDarkChrome ? '#60A5FA' : theme.accent,
+                    background: isDarkChrome ? 'rgba(255,255,255,0.18)' : 'rgba(15,23,42,0.12)',
+                    overflow: 'hidden',
                   }}
-                />
-              </div>
-            );
-          })}
-        </div>
+                >
+                  <div
+                    style={{
+                      width: `${segProgress}%`,
+                      height: '100%',
+                      borderRadius: segRadius,
+                      background: isDarkChrome ? '#60A5FA' : theme.accent,
+                    }}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       <FilmOverlay />
@@ -155,8 +159,8 @@ const Vertical9x16Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
         />
       </div>
 
-      {/* Slim Speech-Driven Audio Waveform (top: 1500px) */}
-      {vizAudioSrc && (
+      {/* Slim Speech-Driven Audio Waveform (omitted in restrained editorial-paper mode) */}
+      {vizAudioSrc && !isEditorialPaper && (
         <div
           style={{
             position: 'absolute',

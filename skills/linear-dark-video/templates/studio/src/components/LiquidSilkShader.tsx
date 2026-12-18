@@ -13,6 +13,7 @@ const SILK_PALETTES: Record<ThemeId, [string, string, string, string]> = {
   'monochrome-vercel': ['#000000', '#09090B', '#141417', '#200D10'],
   'vision-glass': ['#F6F9FE', '#DCEBFE', '#EAE6FE', '#FCE7F3'],
   'emerald-lab': ['#080D0B', '#0D1F18', '#102B22', '#072B24'],
+  'editorial-paper': ['#FBF7EE', '#F7F1E3', '#FFFDF8', '#F2E8D5'],
 };
 
 const VERTEX_SHADER = `

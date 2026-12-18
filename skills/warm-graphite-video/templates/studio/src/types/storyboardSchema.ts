@@ -9,6 +9,7 @@ const ThemeIdSchema = z.enum([
   'monochrome-vercel',
   'vision-glass',
   'emerald-lab',
+  'editorial-paper',
 ]);
 
 const AudioBeatSchema = z.object({
@@ -76,6 +77,11 @@ const SceneTypeEnum = z.enum([
   'desktop-tidy',
   'card-carousel',
   'infinite-stage',
+  'document-desk',
+  'track-flow',
+  'story-window',
+  'pinned-note',
+  'clean-screen-demo',
 ]);
 
 export const StoryboardDataSchema = z.object({
@@ -90,11 +96,13 @@ export const StoryboardDataSchema = z.object({
     voiceAudioSrc: z.string().optional(),
     bgmVolume: z.number().min(0).max(1).optional(),
     enableSfx: z.boolean().optional(),
-    subtitleStyle: z.enum(['dark-pill', 'light-glass', 'minimal']).optional(),
+    subtitleStyle: z.enum(['dark-pill', 'light-glass', 'minimal', 'soft-paper']).optional(),
     audioBeats: z.array(AudioBeatSchema).optional(),
     coverImageSrc: z.string().optional(),
     coverImage16x9Src: z.string().optional(),
     coverBadge: z.string().optional(),
+    coverStyle: z.enum(['standard', 'poster']).optional(),
+    coverSticker: z.string().optional(),
   }),
   chapters: z.array(
     z.object({

@@ -5,7 +5,8 @@ export type ThemeId =
   | 'ivory-editorial'
   | 'monochrome-vercel'
   | 'vision-glass'
-  | 'emerald-lab';
+  | 'emerald-lab'
+  | 'editorial-paper';
 
 export type BgTextureType =
   | 'linear-dots'
@@ -14,7 +15,8 @@ export type BgTextureType =
   | 'paper-grid'
   | 'vercel-grid'
   | 'spatial-orbs'
-  | 'emerald-blueprint';
+  | 'emerald-blueprint'
+  | 'warm-paper';
 
 export type CardChrome =
   | 'spatial-glass'
@@ -23,7 +25,8 @@ export type CardChrome =
   | 'editorial-frame'
   | 'swiss-brutalist'
   | 'vercel-hud'
-  | 'emerald-terminal';
+  | 'emerald-terminal'
+  | 'editorial-paper';
 
 export type HeadlineFont = 'sans' | 'serif' | 'mono';
 
@@ -32,7 +35,8 @@ export type SubtitleChrome =
   | 'editorial-ribbon'
   | 'terminal-bar'
   | 'brutalist-box'
-  | 'minimal-caption';
+  | 'minimal-caption'
+  | 'soft-paper';
 
 export type DefaultTransition = 'flip' | 'slide-up' | 'wipe-right' | 'fade';
 
@@ -390,6 +394,49 @@ export const THEMES: Record<ThemeId, ThemeConfig> = {
       useFloorGrid: true,
       subtitleChrome: 'terminal-bar',
       defaultTransition: 'slide-up',
+    },
+  },
+  'editorial-paper': {
+    id: 'editorial-paper',
+    label: '方案 9 · 暖纸面信息图编辑风（一只桌子同款）',
+    isDark: false,
+    bgType: 'warm-paper',
+    backdropBase: '#FBF7EE',
+    backdropSecondary: '#F4EDE0',
+    orbColors: ['rgba(234,88,12,0.03)', 'rgba(255,253,248,0.6)', 'rgba(30,41,59,0.02)'],
+    cardFill: '#FFFFFF',
+    cardFillStrong: '#FFFFFF',
+    cardSubtleSurface: '#F8F4EC',
+    border: '2px solid #475569',
+    accent: '#EA580C',
+    accentSecondary: '#F97316',
+    accentSoft: 'rgba(234,88,12,0.10)',
+    accentBorder: '#EA580C',
+    accentGlow: 'rgba(234,88,12,0.18)',
+    inkPrimary: '#1E293B',
+    inkSecondary: '#475569',
+    inkMuted: '#94A3B8',
+    subtitleBg: 'rgba(255, 253, 248, 0.94)',
+    subtitleInk: '#1E293B',
+    subtitleAccent: '#EA580C',
+    subtitleBorder: 'none',
+    progressTrack: 'rgba(30,41,59,0.08)',
+    dimMask: 'rgba(251, 247, 238, 0.65)',
+    panelRadius: 16,
+    cardRadius: 12,
+    shadowSpatial: '0 14px 36px rgba(30,41,59,0.08)',
+    shadowFloating: '0 20px 46px rgba(30,41,59,0.12)',
+    blurPx: 0,
+    styleProfile: {
+      chrome: 'editorial-paper',
+      align: 'left',
+      headlineFont: 'sans',
+      badgeRadius: 12,
+      useSilkShader: false,
+      useParticles: false,
+      useFloorGrid: false,
+      subtitleChrome: 'soft-paper',
+      defaultTransition: 'fade',
     },
   },
 };

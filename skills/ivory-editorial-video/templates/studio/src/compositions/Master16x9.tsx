@@ -25,6 +25,8 @@ export const Master16x9: React.FC<CompositionProps> = ({
   const enableSfx = data.meta.enableSfx ?? true;
   const bgmVolume = data.meta.bgmVolume ?? 0.12;
   const vizAudioSrc = data.meta.voiceAudioSrc ?? data.meta.audioSrc;
+  const isEditorialPaper =
+    data.meta.theme === 'editorial-paper' || data.meta.subtitleStyle === 'soft-paper';
 
   return (
     <ThemeProvider themeId={data.meta.theme} enableSfx={enableSfx}>
@@ -45,7 +47,7 @@ export const Master16x9: React.FC<CompositionProps> = ({
           audioBeats={data.meta.audioBeats}
         />
         <ChapterPill chapters={data.chapters} compact={compactChrome} />
-        {showSubtitle && vizAudioSrc && (
+        {showSubtitle && vizAudioSrc && !isEditorialPaper && (
           <div style={{ position: 'absolute', top: 42, right: 48, zIndex: 45 }}>
             <VoiceVisualizer audioSrc={vizAudioSrc} variant="master-pill" />
           </div>

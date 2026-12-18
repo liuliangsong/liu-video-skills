@@ -108,6 +108,9 @@ def resolve_storyboard_anchors(storyboard: dict[str, Any], captions: list[dict[s
         props = sc.get("props") or {}
         apply_cue_list(props.get("focusCues"), s_start, s_end)
         apply_cue_list(props.get("chips"), s_start, s_end, key_word="triggerWord", key_sec="triggerSec")
+        apply_cue_list(props.get("docs"), s_start, s_end, key_word="focusAtWord", key_sec="focusAtSec")
+        apply_cue_list(props.get("nodes"), s_start, s_end)
+        apply_cue_list(props.get("underlinePhrases"), s_start, s_end)
 
     return data
 

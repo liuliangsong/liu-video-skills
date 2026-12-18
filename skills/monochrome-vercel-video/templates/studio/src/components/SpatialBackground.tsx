@@ -35,6 +35,18 @@ export const SpatialBackground: React.FC<{ subtle?: boolean; enableShader?: bool
   const gridShiftY = (frame * 1.6) % 72;
   const { useSilkShader, useParticles, useFloorGrid, chrome } = theme.styleProfile;
 
+  if (theme.bgType === 'warm-paper') {
+    return (
+      <AbsoluteFill
+        style={{
+          background: 'radial-gradient(ellipse at 50% 45%, #FFFDF8 0%, #FAF5EA 62%, #F3EBDC 100%)',
+          overflow: 'hidden',
+          zIndex: 0,
+        }}
+      />
+    );
+  }
+
   return (
     <AbsoluteFill
       style={{

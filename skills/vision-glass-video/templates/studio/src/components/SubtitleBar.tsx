@@ -224,6 +224,66 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({
   const currentMs = currentSec * 1000;
   const timedTokens = buildTimedCaptionTokens(active);
 
+  if (styleMode === 'soft-paper' || subChrome === 'soft-paper') {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'center',
+          width: '100%',
+          padding: isVertical ? '0 36px' : '0 96px',
+          pointerEvents: 'none',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: isVertical ? 960 : 1460,
+            padding: isVertical ? '14px 30px' : '15px 40px',
+            borderRadius: 18,
+            background: 'rgba(255, 253, 248, 0.94)',
+            boxShadow:
+              '0 0 36px 14px rgba(251, 247, 238, 0.96), 0 8px 24px rgba(30, 41, 59, 0.05)',
+            fontFamily: subFont,
+            fontSize: isVertical ? 36 : 38,
+            fontWeight: 700,
+            lineHeight: 1.38,
+            letterSpacing: '0.02em',
+            color: '#1E293B',
+            textAlign: 'center',
+            opacity: interpolate(enter, [0, 1], [0.4, 1]),
+          }}
+        >
+          {timedTokens.length > 0
+            ? timedTokens.map((tok, idx) => {
+                const isActive = currentMs >= tok.fromMs && currentMs <= tok.toMs;
+                const isSpoken = currentMs >= tok.fromMs;
+                const cur = tok.text;
+                const nxt = idx < timedTokens.length - 1 ? timedTokens[idx + 1].text : '';
+                const needSpace =
+                  idx < timedTokens.length - 1 &&
+                  !/\s$/.test(cur) &&
+                  !/^\s/.test(nxt) &&
+                  active.text.includes(`${cur.trim()} ${nxt.trim()}`);
+                return (
+                  <React.Fragment key={idx}>
+                    <span
+                      style={{
+                        color: '#1E293B',
+                        opacity: isSpoken ? 1 : isActive ? 0.95 : 0.78,
+                      }}
+                    >
+                      {tok.text}
+                    </span>
+                    {needSpace ? ' ' : null}
+                  </React.Fragment>
+                );
+              })
+            : active.text}
+        </div>
+      </div>
+    );
+  }
+
   if (styleMode === 'minimal') {
     return (
       <div

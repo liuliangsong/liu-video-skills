@@ -29,6 +29,11 @@ import { ChatTypingScene } from './scenes/ChatTypingScene';
 import { DesktopTidyScene } from './scenes/DesktopTidyScene';
 import { CardCarouselScene } from './scenes/CardCarouselScene';
 import { InfiniteStageScene } from './scenes/InfiniteStageScene';
+import { DocumentDeskScene } from './scenes/DocumentDeskScene';
+import { TrackFlowScene } from './scenes/TrackFlowScene';
+import { StoryWindowScene } from './scenes/StoryWindowScene';
+import { PinnedNoteScene } from './scenes/PinnedNoteScene';
+import { CleanScreenDemoScene } from './scenes/CleanScreenDemoScene';
 
 const TRANSITION_FRAMES = 10;
 
@@ -119,6 +124,16 @@ function renderSceneBody(scene: SceneItem): React.ReactNode {
       return <CardCarouselScene {...scene.props} />;
     case 'infinite-stage':
       return <InfiniteStageScene {...scene.props} />;
+    case 'document-desk':
+      return <DocumentDeskScene {...scene.props} />;
+    case 'track-flow':
+      return <TrackFlowScene {...scene.props} />;
+    case 'story-window':
+      return <StoryWindowScene {...scene.props} />;
+    case 'pinned-note':
+      return <PinnedNoteScene {...scene.props} />;
+    case 'clean-screen-demo':
+      return <CleanScreenDemoScene {...scene.props} />;
   }
 }
 

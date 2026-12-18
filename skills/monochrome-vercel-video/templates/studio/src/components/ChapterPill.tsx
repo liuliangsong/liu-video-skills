@@ -36,6 +36,33 @@ export const ChapterPill: React.FC<ChapterPillProps> = ({ chapters, compact = fa
   const isSharp = badgeRadius <= 10;
   const headlineFamily = HEADLINE_FONT_STACKS[headlineFont];
 
+  if (chrome === 'editorial-paper') {
+    return (
+      <div
+        style={{
+          position: 'absolute',
+          top: compact ? 24 : 38,
+          left: compact ? 28 : 48,
+          zIndex: 35,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 10,
+          padding: compact ? '8px 18px' : '10px 22px',
+          borderRadius: 12,
+          background: '#FFFFFF',
+          boxShadow: '0 8px 24px rgba(30,41,59,0.08)',
+          fontFamily: headlineFamily,
+          transform: `translateY(${interpolate(pop, [0, 1], [-8, 0])}px)`,
+          opacity: interpolate(pop, [0, 1], [0.55, 1]),
+        }}
+      >
+        <span style={{ color: '#475569', fontWeight: 700, fontSize: compact ? 18 : 22, letterSpacing: '0.01em' }}>
+          {activeChapter.title}
+        </span>
+      </div>
+    );
+  }
+
   return (
     <>
       <div

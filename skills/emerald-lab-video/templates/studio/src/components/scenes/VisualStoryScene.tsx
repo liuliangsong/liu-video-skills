@@ -14,6 +14,7 @@ const SCRIM_RGB: Record<ThemeId, string> = {
   'monochrome-vercel': '0,0,0',
   'vision-glass': '242,246,253',
   'emerald-lab': '8,13,11',
+  'editorial-paper': '251,247,238',
 };
 import { cueSecToFrame, useSceneTiming } from '../SceneTimingContext';
 import { SfxAudio } from '../SfxAudio';

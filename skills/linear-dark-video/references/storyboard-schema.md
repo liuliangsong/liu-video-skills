@@ -112,11 +112,17 @@
 }
 ```
 
-## 3. VisionGlass 10.0 + 8.1 Studio Pro Capabilities Reference
+## 3. VisionGlass 11.0 (Editorial Paper) + 10.0 Studio Pro Capabilities Reference
+- **11.0 Editorial Paper Theme & Soft Subtitles (`theme: "editorial-paper"`, `subtitleStyle: "soft-paper"`)**: warm paper canvas (`#FBF7EE`), slate wireframe borders (`#475569`), single burnt-orange focal accent (`#EA580C`), clean chapter pill, hidden audio waveform, and calm borderless warm-white captions — tailored for 16:9 / 3:4 high-craft tech explainers.
+- **11.0 Five "Act-Out-The-Action" Motion-Diagram Scenes** (see [planning.md](./planning.md)):
+  - `document-desk`: scattered angled wireframe doc/chat/table/checklist sheets focusing in sequence on `focusAtWord`.
+  - `track-flow`: U-shaped conveyor ribbon with live orange progress rail & sequential SVG line-art icons (`house` / `doc` / `gear` / `check`).
+  - `story-window`: crisp macOS 3-dot framed window showcasing `--style storybook-warm` watercolor illustrations + optional `split-right` mini wireframe cards.
+  - `pinned-note`: tactile paper note with push-pin, folded top-right corner, voice-triggered orange hand-drawn underlines (`underlinePhrases`), and optional `sideCard`.
+  - `clean-screen-demo`: distraction-free large-frame software walkthrough with subtle top-left badge.
+- **11.0 Poster Cover Mode (`coverStyle: "poster"`, `coverSticker`)**: high-impact `Cover3x4` & `Cover16x9` thumbnails pairing full-bleed `--style poster-editorial` artwork with bold contour typography + angled burnt-orange sticker badge.
 - **10.0 Broadcast Audio & Chinese Precision ASR (`enhance_audio.py` + `transcribe.py` + `cut_audio.py`)**: DeepFilterNet3 (`48kHz`) speech enhancement + FunASR `paraformer-zh` (`fsmn-vad` + `ct-punc` + hotwords) + `SequenceMatcher` corrected-text word re-alignment (`words[]` always matches edited Chinese/English captions cleanly).
-- **10.0 Z-Image-Turbo GGUF Style Presets & Cover System (`gen_image_comfyui.py --style anime|realistic|editorial|cutout` + `Cover3x4` + `Cover16x9`)**:
-  - `--style anime` generates Makoto Shinkai luminous editorial anime key visuals; `--style realistic` generates 35mm shallow-DoF lifestyle photography; `--cutout` / `--style cutout` strips background via `rembg` (`birefnet-general`) into transparent RGBA floating props.
-  - `meta.coverImageSrc` (3:4) and `meta.coverImage16x9Src` (16:9) plus optional `meta.coverBadge` power full-bleed hero artwork covers rendered via `npx remotion still Cover3x4` (`1080x1440`) and `npx remotion still Cover16x9` (`1920x1080`).
+- **10.0 Z-Image-Turbo GGUF Style Presets & Cover System (`gen_image_comfyui.py --style storybook-warm|poster-editorial|editorial|realistic|cutout` + `Cover3x4` + `Cover16x9`)**: local RTX 4060 `Z-Image-Turbo` GGUF + `rembg` (`birefnet-general`).
 - **10.0 True 3D Linkage (`SceneRenderer.tsx`, `ImageCalloutOverlay.tsx`, `SemanticFxOverlay.tsx`)**:
   - `imageCallouts[].cutout: true` renders floating transparent PNGs with colored drop-shadow & gentle levitation; `focusPull: true` scales & subtly blurs background main stage while active.
   - `imageCallouts[].arrowToPct: { x, y }` computes exact full-canvas quadratic Bezier coordinates + moving vector arrowhead + pulsing target ring.

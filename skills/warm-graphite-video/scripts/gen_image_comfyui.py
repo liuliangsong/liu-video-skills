@@ -24,9 +24,22 @@ THEME_PALETTES: dict[str, str] = {
     "monochrome-vercel": "color palette harmony of pitch black #000000, pure crisp white, and signal red #EF4444",
     "vision-glass": "color palette harmony of airy porcelain white, soft periwinkle blue #EEF2F9, and luminous sapphire accents #2563EB",
     "emerald-lab": "color palette harmony of deep emerald charcoal #080D0B and luminous mint green #34D399",
+    "editorial-paper": "color palette harmony of warm cream parchment #FBF7EE, natural honey oak wood, slate charcoal #334155, and burnt orange accents #EA580C",
 }
 
 STYLE_PRESETS: dict[str, str] = {
+    "storybook-warm": (
+        "Studio Ghibli inspired warm hand-painted watercolor and gouache editorial illustration, "
+        "sunlit wooden architect studio interior, warm dappled morning light beams, delicate tactile ink outlines, "
+        "cozy orderly desk workspace with notebooks, brass lamp, green potted plant, crisp painterly textures, "
+        "strictly no animals, no cats, no anime characters, no people, no text, no watermark"
+    ),
+    "poster-editorial": (
+        "Studio Ghibli inspired warm gouache sunlit interior scene, clean sunlit oak workbench with three glowing "
+        "translucent amber glass blueprint trays and brass desk lamp in lower half, upper background shows serene sunlit "
+        "cream studio wall with soft window light beams and small potted green plant, completely blank unlabelled surfaces, "
+        "strictly no letters, no words, no animals, no cats, no people"
+    ),
     "anime": (
         "high-craft modern Japanese anime editorial illustration, Makoto Shinkai inspired luminous atmospheric lighting, "
         "crisp clean cel-shaded linework, expressive anime character and detailed environment, rich translucent light rays, "
@@ -68,6 +81,10 @@ THEME_ART_DIRECTIONS: dict[str, str] = {
         "deep blueprint emerald #080D0B, mint neon accents #34D399, "
         "futuristic hardware research lab aesthetic, crisp dark backdrop"
     ),
+    "editorial-paper": (
+        "warm sunlit cream paper studio #FBF7EE, natural oak wood desk, "
+        "clean dark slate wireframe instruments and burnt orange highlight #EA580C, crisp morning sunlight"
+    ),
 }
 
 CUTOUT_OBJECT_DIRECTIONS: dict[str, str] = {
@@ -98,6 +115,10 @@ CUTOUT_OBJECT_DIRECTIONS: dict[str, str] = {
     "emerald-lab": (
         "isolated centered single 3D frosted emerald crystal and dark metal module, "
         "clean uniform light gray studio background #E5E7EB, mint core glow #34D399, no text"
+    ),
+    "editorial-paper": (
+        "isolated centered single tactile industrial matte cream ceramic and brass stationery instrument with burnt orange indicator, "
+        "clean uniform pure white studio background #FFFFFF, soft studio shadow, crisp silhouette, no text"
     ),
 }
 
@@ -407,8 +428,8 @@ def main() -> None:
     parser.add_argument(
         "--style",
         default="editorial",
-        choices=["editorial", "anime", "realistic", "cutout"],
-        help="Illustration art direction preset: editorial, anime, realistic, or cutout",
+        choices=["editorial", "storybook-warm", "poster-editorial", "anime", "realistic", "cutout"],
+        help="Illustration art direction preset",
     )
     parser.add_argument("--comfy-dir", default=r"E:\ComfyUI")
     parser.add_argument("--url", default="http://127.0.0.1:8188")

@@ -1,7 +1,7 @@
 import { ThemeId } from '../theme/themes';
 import { LottieIconName } from '../utils/lottie';
 
-export type SubtitleStyleMode = 'dark-pill' | 'light-glass' | 'minimal';
+export type SubtitleStyleMode = 'dark-pill' | 'light-glass' | 'minimal' | 'soft-paper';
 
 export type SurfaceTone = 'light' | 'midnight' | 'crimson';
 
@@ -41,6 +41,10 @@ export interface StoryboardMeta {
   coverImage16x9Src?: string;
   /** Custom footer/badge label shown on cover cards */
   coverBadge?: string;
+  /** Cover visual style: standard (card) or poster (high-impact thumbnail) */
+  coverStyle?: 'standard' | 'poster';
+  /** Angled high-contrast sticker pill rendered on poster covers */
+  coverSticker?: string;
 }
 
 export interface ChapterItem {
@@ -325,6 +329,88 @@ export interface InfiniteStageProps {
   footerNote?: string;
 }
 
+export interface DocumentDeskDoc {
+  id: string;
+  title: string;
+  lines?: string[];
+  kind?: 'doc' | 'chat' | 'table' | 'checklist';
+  xPct: number;
+  yPct: number;
+  widthPx?: number;
+  rotateDeg?: number;
+  focusAtSec?: number;
+  focusAtWord?: string;
+  accent?: boolean;
+}
+
+export interface DocumentDeskProps {
+  sectionLabel?: string;
+  heading?: string;
+  docs: DocumentDeskDoc[];
+}
+
+export interface TrackFlowNode {
+  id: string;
+  label?: string;
+  icon?: 'house' | 'doc' | 'gear' | 'check' | 'split';
+  atSec?: number;
+  atWord?: string;
+}
+
+export interface TrackFlowProps {
+  kicker?: string;
+  heading: string;
+  footnote?: string;
+  nodes: TrackFlowNode[];
+}
+
+export interface StoryWindowCard {
+  title: string;
+  subtitle?: string;
+  badge?: string;
+  active?: boolean;
+}
+
+export interface StoryWindowProps {
+  sectionLabel?: string;
+  heading?: string;
+  imageSrc: string;
+  depthMapSrc?: string;
+  layout?: 'center' | 'split-right';
+  leftCards?: StoryWindowCard[];
+  windowCaption?: string;
+}
+
+export interface PinnedNoteUnderline {
+  phrase: string;
+  atSec?: number;
+  atWord?: string;
+}
+
+export interface PinnedNoteSideCard {
+  header: string;
+  leftTitle: string;
+  leftBody: string;
+  rightTitle: string;
+  rightBody: string;
+}
+
+export interface PinnedNoteProps {
+  sectionLabel?: string;
+  kicker: string;
+  lines: string[];
+  underlinePhrases?: PinnedNoteUnderline[];
+  footerTag?: string;
+  sideCard?: PinnedNoteSideCard;
+}
+
+export interface CleanScreenDemoProps {
+  videoSrc: string;
+  badgeText?: string;
+  zoomScale?: number;
+  focusAtSec?: number;
+}
+
 export type SceneType =
   | { type: 'hero-hook'; props: HeroHookProps }
   | { type: 'visual-story'; props: VisualStoryProps }
@@ -336,7 +422,12 @@ export type SceneType =
   | { type: 'chat-typing'; props: ChatTypingProps }
   | { type: 'desktop-tidy'; props: DesktopTidyProps }
   | { type: 'card-carousel'; props: CardCarouselProps }
-  | { type: 'infinite-stage'; props: InfiniteStageProps };
+  | { type: 'infinite-stage'; props: InfiniteStageProps }
+  | { type: 'document-desk'; props: DocumentDeskProps }
+  | { type: 'track-flow'; props: TrackFlowProps }
+  | { type: 'story-window'; props: StoryWindowProps }
+  | { type: 'pinned-note'; props: PinnedNoteProps }
+  | { type: 'clean-screen-demo'; props: CleanScreenDemoProps };
 
 export type SceneItem = SceneType & {
   id: string;
