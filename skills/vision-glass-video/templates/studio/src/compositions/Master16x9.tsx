@@ -25,8 +25,7 @@ export const Master16x9: React.FC<CompositionProps> = ({
   const enableSfx = data.meta.enableSfx ?? true;
   const bgmVolume = data.meta.bgmVolume ?? 0.12;
   const vizAudioSrc = data.meta.voiceAudioSrc ?? data.meta.audioSrc;
-  const isEditorialPaper =
-    data.meta.theme === 'editorial-paper' || data.meta.subtitleStyle === 'soft-paper';
+  const isEditorialPaper = data.meta.theme === 'editorial-paper';
 
   return (
     <ThemeProvider themeId={data.meta.theme} enableSfx={enableSfx}>

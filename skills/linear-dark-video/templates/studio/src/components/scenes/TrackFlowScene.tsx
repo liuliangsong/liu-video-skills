@@ -57,6 +57,7 @@ export const TrackFlowScene: React.FC<TrackFlowProps> = ({
   const theme = useTheme();
   const { startSec } = useSceneTiming();
   const isPortrait = height > width;
+  const isGlass = theme.styleProfile.chrome !== 'editorial-paper';
   const fontFam = HEADLINE_FONT_STACKS[theme.styleProfile.headlineFont];
 
   const svgW = isPortrait ? 960 : 1560;
@@ -103,7 +104,7 @@ export const TrackFlowScene: React.FC<TrackFlowProps> = ({
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         {kicker && (
-          <div style={{ fontSize: 18, fontWeight: 700, color: '#94A3B8', letterSpacing: '0.08em' }}>
+          <div style={{ fontSize: 18, fontWeight: 700, color: isGlass ? theme.inkMuted : '#94A3B8', letterSpacing: '0.08em' }}>
             {kicker}
           </div>
         )}
@@ -115,18 +116,26 @@ export const TrackFlowScene: React.FC<TrackFlowProps> = ({
       <div style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', flex: 1 }}>
         <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ width: '100%', maxHeight: isPortrait ? 520 : 520, overflow: 'visible' }}>
           {/* Outer subtle slate border of U-track */}
-          <path d={trackCenterPath} fill="none" stroke="#E2E8F0" strokeWidth={88} strokeLinecap="butt" />
+          <path
+            d={trackCenterPath}
+            fill="none"
+            stroke={isGlass ? 'rgba(148,163,184,0.36)' : '#E2E8F0'}
+            strokeWidth={88}
+            strokeLinecap="butt"
+            style={isGlass ? { filter: 'drop-shadow(0 16px 32px rgba(15,23,42,0.10))' } : undefined}
+          />
           {/* Crisp white inner ribbon of U-track */}
-          <path d={trackCenterPath} fill="none" stroke="#FFFFFF" strokeWidth={84} strokeLinecap="butt" />
-          {/* Burnt-orange animated rail accent */}
+          <path d={trackCenterPath} fill="none" stroke={isGlass ? 'rgba(255,255,255,0.92)' : '#FFFFFF'} strokeWidth={84} strokeLinecap="butt" />
+          {/* Accent animated rail */}
           <path
             d={railAccentPath}
             fill="none"
             stroke={theme.accent}
-            strokeWidth={4}
+            strokeWidth={isGlass ? 5 : 4}
             strokeLinecap="round"
             strokeDasharray={evolvedRail.strokeDasharray}
             strokeDashoffset={evolvedRail.strokeDashoffset}
+            style={isGlass ? { filter: `drop-shadow(0 4px 10px ${theme.accentSoft})` } : undefined}
           />
 
           {nodes.map((n, idx) => {
@@ -152,13 +161,23 @@ export const TrackFlowScene: React.FC<TrackFlowProps> = ({
                 transform={`translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) scale(${interpolate(pop, [0, 1], [0.45, 1]).toFixed(3)})`}
                 style={{ opacity: pop }}
               >
+                {isGlass && (
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="46"
+                    fill="rgba(255,255,255,0.92)"
+                    stroke={theme.accentSoft}
+                    strokeWidth="3"
+                  />
+                )}
                 <g transform="translate(-38, -36)">{renderTrackNodeGlyph(n.icon, theme.accent)}</g>
                 {n.label && (
                   <text
                     x="0"
                     y="62"
                     textAnchor="middle"
-                    fill="#334155"
+                    fill={isGlass ? theme.inkPrimary : '#334155'}
                     fontSize={isPortrait ? 22 : 20}
                     fontWeight="700"
                     fontFamily={fontFam}
@@ -173,7 +192,7 @@ export const TrackFlowScene: React.FC<TrackFlowProps> = ({
       </div>
 
       {footnote && (
-        <div style={{ fontSize: 16, fontWeight: 500, color: '#94A3B8' }}>
+        <div style={{ fontSize: 16, fontWeight: 500, color: isGlass ? theme.inkMuted : '#94A3B8' }}>
           {footnote}
         </div>
       )}

@@ -6,7 +6,13 @@ import { HEADLINE_FONT_STACKS } from '../../theme/themes';
 import { useSceneTiming } from '../SceneTimingContext';
 import { SfxAudio } from '../SfxAudio';
 
-function renderDocWireframeBody(kind: DocumentDeskDoc['kind'], lines: string[], isActive: boolean, accentColor: string) {
+function renderDocWireframeBody(
+  kind: DocumentDeskDoc['kind'],
+  lines: string[],
+  isActive: boolean,
+  accentColor: string,
+  accentSoft: string,
+) {
   const lineTint = isActive ? '#94A3B8' : '#CBD5E1';
   if (kind === 'chat') {
     return (
@@ -14,7 +20,7 @@ function renderDocWireframeBody(kind: DocumentDeskDoc['kind'], lines: string[], 
         <div style={{ alignSelf: 'flex-end', width: '68%', padding: '8px 12px', borderRadius: 8, background: '#F1F5F9', fontSize: 15, color: '#475569', fontWeight: 600 }}>
           {lines[0] ?? '初始需求说明'}
         </div>
-        <div style={{ alignSelf: 'flex-start', width: '78%', padding: '8px 12px', borderRadius: 8, background: isActive ? 'rgba(234,88,12,0.10)' : '#F8FAFC', border: `1px solid ${isActive ? accentColor : '#E2E8F0'}`, fontSize: 15, color: '#1E293B', fontWeight: 600 }}>
+        <div style={{ alignSelf: 'flex-start', width: '78%', padding: '8px 12px', borderRadius: 8, background: isActive ? accentSoft : '#F8FAFC', border: `1px solid ${isActive ? accentColor : '#E2E8F0'}`, fontSize: 15, color: '#1E293B', fontWeight: 600 }}>
           {lines[1] ?? '补充上下文并重做方案'}
         </div>
         <div style={{ height: 22, borderRadius: 6, border: '1.5px solid #CBD5E1', marginTop: 4, display: 'flex', alignItems: 'center', padding: '0 10px', fontSize: 13, color: '#94A3B8' }}>
@@ -73,6 +79,7 @@ export const DocumentDeskScene: React.FC<DocumentDeskProps> = ({
   const { startSec } = useSceneTiming();
   const tSec = startSec + frame / fps;
   const isPortrait = height > width;
+  const isGlass = theme.styleProfile.chrome !== 'editorial-paper';
   const fontFam = HEADLINE_FONT_STACKS[theme.styleProfile.headlineFont];
 
   let activeIdx = -1;
@@ -161,12 +168,24 @@ export const DocumentDeskScene: React.FC<DocumentDeskProps> = ({
               width: baseW,
               padding: '22px 26px',
               borderRadius: 14,
-              background: '#FFFFFF',
-              border: isActive ? `2.5px solid ${theme.accent}` : '1.8px solid #94A3B8',
-              boxShadow: isActive
-                ? '0 26px 56px rgba(30,41,59,0.16), 0 0 0 4px rgba(234,88,12,0.08)'
-                : '0 10px 28px rgba(30,41,59,0.06)',
-              transform: `translate(-50%, -50%) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`,
+              background: isGlass ? 'rgba(255,255,255,0.84)' : '#FFFFFF',
+              backdropFilter: isGlass ? 'blur(20px) saturate(160%)' : undefined,
+              WebkitBackdropFilter: isGlass ? 'blur(20px) saturate(160%)' : undefined,
+              border: isActive
+                ? `2.5px solid ${theme.accent}`
+                : isGlass
+                  ? '1.5px solid rgba(148,163,184,0.42)'
+                  : '1.8px solid #94A3B8',
+              boxShadow: isGlass
+                ? isActive
+                  ? `0 28px 60px rgba(15,23,42,0.16), 0 0 0 4px ${theme.accentSoft}, inset 0 1px 0 rgba(255,255,255,0.95)`
+                  : '0 12px 32px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.85)'
+                : isActive
+                  ? '0 26px 56px rgba(30,41,59,0.16), 0 0 0 4px rgba(234,88,12,0.08)'
+                  : '0 10px 28px rgba(30,41,59,0.06)',
+              transform: isGlass
+                ? `perspective(1100px) translate(-50%, -50%) rotateY(${isActive ? 0 : idx % 2 === 0 ? 5 : -5}deg) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`
+                : `translate(-50%, -50%) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`,
               opacity,
               filter: blur > 0 ? `blur(${blur}px)` : undefined,
               zIndex: isActive ? 20 : 6 + idx,
@@ -183,7 +202,7 @@ export const DocumentDeskScene: React.FC<DocumentDeskProps> = ({
             >
               {doc.title}
             </div>
-            {renderDocWireframeBody(doc.kind, doc.lines ?? [], isActive, theme.accent)}
+            {renderDocWireframeBody(doc.kind, doc.lines ?? [], isActive, theme.accent, theme.accentSoft)}
           </div>
         );
       })}

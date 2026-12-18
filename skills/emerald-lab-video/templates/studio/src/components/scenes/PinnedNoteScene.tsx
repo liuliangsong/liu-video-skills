@@ -77,6 +77,7 @@ export const PinnedNoteScene: React.FC<PinnedNoteProps> = ({
   const theme = useTheme();
   const { startSec } = useSceneTiming();
   const isPortrait = height > width;
+  const isGlass = theme.styleProfile.chrome !== 'editorial-paper';
   const fontFam = HEADLINE_FONT_STACKS[theme.styleProfile.headlineFont];
 
   const enter = spring({
@@ -126,11 +127,15 @@ export const PinnedNoteScene: React.FC<PinnedNoteProps> = ({
               left: -295,
               bottom: -58,
               width: 390,
-              background: '#FFFFFF',
-              border: '1.8px solid #475569',
+              background: isGlass ? 'rgba(255,255,255,0.86)' : '#FFFFFF',
+              backdropFilter: isGlass ? 'blur(20px) saturate(160%)' : undefined,
+              WebkitBackdropFilter: isGlass ? 'blur(20px) saturate(160%)' : undefined,
+              border: isGlass ? '1.8px solid rgba(148,163,184,0.45)' : '1.8px solid #475569',
               borderRadius: 10,
               padding: '16px 20px',
-              boxShadow: '0 14px 32px rgba(30,41,59,0.12)',
+              boxShadow: isGlass
+                ? '0 18px 42px rgba(15,23,42,0.12), inset 0 1px 0 rgba(255,255,255,0.95)'
+                : '0 14px 32px rgba(30,41,59,0.12)',
               zIndex: 14,
             }}
           >
@@ -154,11 +159,15 @@ export const PinnedNoteScene: React.FC<PinnedNoteProps> = ({
         <div
           style={{
             position: 'relative',
-            background: '#FFFFFF',
-            border: '2px solid #475569',
+            background: isGlass ? 'rgba(255,255,255,0.86)' : '#FFFFFF',
+            backdropFilter: isGlass ? 'blur(20px) saturate(160%)' : undefined,
+            WebkitBackdropFilter: isGlass ? 'blur(20px) saturate(160%)' : undefined,
+            border: isGlass ? '1.8px solid rgba(148,163,184,0.45)' : '2px solid #475569',
             borderRadius: 14,
             padding: isPortrait ? '52px 38px 46px' : '56px 64px 52px',
-            boxShadow: '0 22px 52px rgba(30,41,59,0.11)',
+            boxShadow: isGlass
+              ? '0 24px 60px rgba(15,23,42,0.13), inset 0 1px 0 rgba(255,255,255,0.95)'
+              : '0 22px 52px rgba(30,41,59,0.11)',
             zIndex: 10,
           }}
         >

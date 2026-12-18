@@ -23,8 +23,7 @@ const Vertical9x16Inner: React.FC<{ data: StoryboardData }> = ({ data }) => {
   const activeChapter =
     data.chapters.find((c) => tSec >= c.startSec && tSec <= c.endSec) ?? data.chapters[0];
   const isDarkChrome = theme.isDark;
-  const isEditorialPaper =
-    theme.styleProfile.chrome === 'editorial-paper' || data.meta.subtitleStyle === 'soft-paper';
+  const isEditorialPaper = theme.styleProfile.chrome === 'editorial-paper';
 
   return (
     <AbsoluteFill style={{ fontFamily: VISION_GLASS.fonts.sans }}>

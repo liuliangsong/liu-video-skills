@@ -225,6 +225,24 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({
   const timedTokens = buildTimedCaptionTokens(active);
 
   if (styleMode === 'soft-paper' || subChrome === 'soft-paper') {
+    const isWarmPaper = theme.styleProfile.chrome === 'editorial-paper';
+    const inkColor = isWarmPaper ? '#1E293B' : theme.isDark ? '#F8FAFC' : theme.inkPrimary;
+    const pillBg = isWarmPaper
+      ? 'rgba(255, 253, 248, 0.94)'
+      : theme.isDark
+        ? 'rgba(15, 23, 42, 0.78)'
+        : 'rgba(255, 255, 255, 0.86)';
+    const pillShadow = isWarmPaper
+      ? '0 0 36px 14px rgba(251, 247, 238, 0.96), 0 8px 24px rgba(30, 41, 59, 0.05)'
+      : theme.isDark
+        ? '0 12px 32px rgba(0, 0, 0, 0.28)'
+        : '0 12px 32px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95)';
+    const pillBorder = isWarmPaper
+      ? undefined
+      : theme.isDark
+        ? '1px solid rgba(255, 255, 255, 0.14)'
+        : '1px solid rgba(255, 255, 255, 0.92)';
+
     return (
       <div
         style={{
@@ -240,15 +258,17 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({
             maxWidth: isVertical ? 960 : 1460,
             padding: isVertical ? '14px 30px' : '15px 40px',
             borderRadius: 18,
-            background: 'rgba(255, 253, 248, 0.94)',
-            boxShadow:
-              '0 0 36px 14px rgba(251, 247, 238, 0.96), 0 8px 24px rgba(30, 41, 59, 0.05)',
+            background: pillBg,
+            backdropFilter: isWarmPaper ? undefined : 'blur(18px) saturate(160%)',
+            WebkitBackdropFilter: isWarmPaper ? undefined : 'blur(18px) saturate(160%)',
+            border: pillBorder,
+            boxShadow: pillShadow,
             fontFamily: subFont,
             fontSize: isVertical ? 36 : 38,
             fontWeight: 700,
             lineHeight: 1.38,
             letterSpacing: '0.02em',
-            color: '#1E293B',
+            color: inkColor,
             textAlign: 'center',
             opacity: interpolate(enter, [0, 1], [0.4, 1]),
           }}
@@ -268,7 +288,7 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({
                   <React.Fragment key={idx}>
                     <span
                       style={{
-                        color: '#1E293B',
+                        color: inkColor,
                         opacity: isSpoken ? 1 : isActive ? 0.95 : 0.78,
                       }}
                     >

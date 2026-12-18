@@ -8,7 +8,7 @@ description: >-
 
 All 7 theme skills run on the **same unified VisionGlass 11.0 + 10.0 Multi-Engine Pipeline**, while each template enforces its own **independent architectural design system** (`ThemeStyleProfile`: bespoke card chrome, typography family, layout alignment, backdrop geometry, subtitle chrome, and transition style) locked to `theme: "linear-dark"` and `--theme linear-dark` (and optionally `theme: "editorial-paper"` for warm-paper diagram mode):
 
-- **11.0 Editorial Paper Motion Diagrams & Director Gate ([planning.md](./references/planning.md))**: `document-desk` (scattered doc focus), `track-flow` (U-track progress flow), `story-window` (macOS 3-dot framed `--style storybook-warm` illustration), `pinned-note` (push-pin folded paper note with voice-triggered underlines), `clean-screen-demo` (full-frame UI capture), calm `soft-paper` captions, and `coverStyle: "poster"` high-click thumbnails.
+- **11.0 Structured Motion Diagrams & Director Gate ([planning.md](./references/planning.md))**: Preserves each theme's original backdrop/materials (`LiquidSilkShader`, `GlassPanel` / 3D depth), 3D camera/transitions (`CameraRig`, `InfiniteStage`, `whip-pan`/`match-zoom`), and voice-linked FX (`logoStrips`, `imageCallouts`, `semanticFx`, `VoiceVisualizer`, `CinematicAudioLayer`), while adding glass-native `document-desk`, `track-flow`, `story-window`, `pinned-note`, `clean-screen-demo`, theme-adaptive `soft-paper` captions, and `coverStyle: "poster"` covers (`editorial-paper` remains available as an optional flat warm-paper preset).
 - **10.0 Broadcast Audio & Chinese ASR (`enhance_audio.py` + `transcribe.py` + `cut_audio.py`)**: DeepFilterNet3 (`48kHz`) speech enhancement + FunASR `paraformer-zh` (`fsmn-vad` + `ct-punc` + hotwords) + `SequenceMatcher` corrected-text alignment (`words[]` always matches edited Chinese/English subtitles).
 - **10.0 Z-Image-Turbo GGUF & Cover System (`gen_image_comfyui.py --style storybook-warm|poster-editorial|editorial|realistic|cutout` + `remove_bg.py` + `Cover3x4`/`Cover16x9`)**: local RTX 4060 `Z-Image-Turbo` GGUF (`ComfyUI-GGUF`) supports warm watercolor workspace illustrations, bold editorial poster visuals, 35mm photography, and `birefnet-general` transparent cutout props.
 - **10.0 True 3D Linkage (`SceneRenderer.tsx`, `ImageCalloutOverlay.tsx`, `SemanticFxOverlay.tsx`)**: coordinated `FocusPullStage` blurs/recedes background cards during active callouts; real canvas quadratic Bezier pointer arrows + pulse target rings link props to exact subjects; `SemanticFxOverlay` drives dramatic `"jargon-flood"` terminology crowd-ins & beat-synced `"clean-sweep"` implosions.
@@ -40,8 +40,8 @@ python ./scripts/setup_env.py --check --workspace <workspace> --json
 
 ## Steps 1–5: Production Workflow
 
-1. **Generate Theme-Matched 3D B-Roll, Z-Image Illustrations (`anime` / `realistic` / `cutout`), Icons & Captures**:
-   - RTX Z-Image-Turbo anime / realistic scene or cutout prop: `<venv-python> ./scripts/gen_image_comfyui.py --theme linear-dark --style anime|realistic|cutout --prompt "..." --out <out.png>`
+1. **Generate Theme-Matched 3D B-Roll, Z-Image Illustrations (`storybook-warm` / `poster-editorial` / `realistic` / `cutout`), Icons & Captures**:
+   - RTX Z-Image-Turbo editorial illustration / photography or cutout prop: `<venv-python> ./scripts/gen_image_comfyui.py --theme linear-dark --style storybook-warm|poster-editorial|realistic|cutout --prompt "..." --out <out.png>`
    - Free brand SVGs & Iconify icons: `<venv-python> ./scripts/fetch_assets.py --plan-from aligned_captions.json --brands ... --out-dir <icons_dir>`
    - RTX Cycles 3D B-roll: `<venv-python> ./scripts/gen_blender_3d.py --preset prism-orbit --theme linear-dark --out <out.mp4>`
    - Browser walkthrough MP4 + DOM `focusCues`: `<venv-python> ./scripts/record_browser.py ...`

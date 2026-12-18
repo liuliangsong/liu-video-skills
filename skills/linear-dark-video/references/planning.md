@@ -21,9 +21,9 @@
 - **核心判断 / 一句话原则 / 正反对照总结** → `pinned-note`（图钉折角纸卡 + 随语音画出的橙色手绘下划线 + 左下参考卡）
 - **真实操作证据 / 终端或网页演示** → `clean-screen-demo`（大画幅无干扰录屏 + 左上角克制小标）
 
-## 三、视觉克制铁律（对标 `editorial-paper` 风格）
+## 三、视觉与动效融合铁律（原引擎底座 + 结构化信息图）
 
-1. **背景克制**：使用暖米白纸面画布 `#FBF7EE`，禁止满屏乱飘光球、强渐变光晕、厚重立体投影。
-2. **强调色唯一**：线条与边框用深石板灰（`#475569` / `#94A3B8`），全片只用一种强调色（如亮橙 `#EA580C`）点亮关键动作。
-3. **字幕静雅**：首选 `subtitleStyle: "soft-paper"`（柔光暖白底 + 深炭黑文字），**不加抖动波形条、不加花哨彩色弹跳词**，把视觉重心让给主画面。
-4. **插画不糊字**：AI 生成的暖绘本/摄影图优先装入 `story-window` 画框或用作 `Cover3x4` / `Cover16x9` 满幅封面，不在杂乱画面上强行叠加长段正文。
+1. **保留原有引擎核心优势（不可降级）**：完整保留每个模板自带的**背景与材质**（`LiquidSilkShader` GLSL 丝绸流光、景深光斑、`GlassPanel` 磨砂玻璃与 3D 质感）、**镜头与转场**（`CameraRig` 呼吸景深、`InfiniteStage` 空间穿梭、`whip-pan` / `match-zoom` / `zoom-whip` / `flip` / `cube`）和**语音联动特效**（`logoStrips`、`imageCallouts` 抠图指向与虚焦推拉、`semanticFx`、`VoiceVisualizer`、`CinematicAudioLayer` 情绪混音）。
+2. **叠加结构化信息图与动作表达**：需要拆解对比、步骤或核心结论时，混排反 PPT 动图组件（`document-desk` / `track-flow` / `story-window` / `pinned-note` / `clean-screen-demo`），**组件会自动继承当前主题的磨砂玻璃与立体景深材质**，不再变成死板白底 PPT。
+3. **配图与字幕克制高级**：AI 生成配图优先 `--style storybook-warm | poster-editorial | realistic | cutout`（拒绝违和动漫风），装入 `story-window` 或 `Cover3x4` / `Cover16x9`（`coverStyle: "poster"`）；字幕推荐克制通透的 `subtitleStyle: "soft-paper"`，**自动适配各主题的磨砂白/暗玻璃质感**，不让彩色弹跳词条喧宾夺主。
+4. **纯暖纸主题仅为可选项**：`editorial-paper` 仅作为可选静态纸感风格保留；7 套主模板（`vision-glass`、`linear-dark` 等）始终锁定各自的主题背景、3D 镜头转场与语音联动特效。

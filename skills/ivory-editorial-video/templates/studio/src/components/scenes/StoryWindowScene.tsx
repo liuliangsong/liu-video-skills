@@ -18,6 +18,7 @@ export const StoryWindowScene: React.FC<StoryWindowProps> = ({
   const { fps, width, height, durationInFrames } = useVideoConfig();
   const theme = useTheme();
   const isPortrait = height > width;
+  const isGlass = theme.styleProfile.chrome !== 'editorial-paper';
   const fontFam = HEADLINE_FONT_STACKS[theme.styleProfile.headlineFont];
 
   const enter = spring({
@@ -44,7 +45,7 @@ export const StoryWindowScene: React.FC<StoryWindowProps> = ({
       {(sectionLabel || heading) && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {sectionLabel && (
-            <span style={{ fontSize: 18, fontWeight: 700, color: '#94A3B8', letterSpacing: '0.06em' }}>
+            <span style={{ fontSize: 18, fontWeight: 700, color: isGlass ? theme.inkMuted : '#94A3B8', letterSpacing: '0.06em' }}>
               {sectionLabel}
             </span>
           )}
@@ -79,10 +80,24 @@ export const StoryWindowScene: React.FC<StoryWindowProps> = ({
                   key={idx}
                   style={{
                     borderRadius: 10,
-                    background: card.active ? '#FDBA74' : '#FFFFFF',
-                    border: card.active ? `2px solid ${theme.accent}` : '1.6px solid #475569',
+                    background: card.active
+                      ? isGlass
+                        ? theme.accentSoft
+                        : '#FDBA74'
+                      : isGlass
+                        ? 'rgba(255,255,255,0.84)'
+                        : '#FFFFFF',
+                    backdropFilter: isGlass ? 'blur(18px) saturate(155%)' : undefined,
+                    WebkitBackdropFilter: isGlass ? 'blur(18px) saturate(155%)' : undefined,
+                    border: card.active
+                      ? `2px solid ${theme.accent}`
+                      : isGlass
+                        ? '1.4px solid rgba(148,163,184,0.38)'
+                        : '1.6px solid #475569',
                     padding: '14px 16px',
-                    boxShadow: '0 8px 20px rgba(30,41,59,0.06)',
+                    boxShadow: isGlass
+                      ? '0 10px 26px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.9)'
+                      : '0 8px 20px rgba(30,41,59,0.06)',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 6,
@@ -107,9 +122,13 @@ export const StoryWindowScene: React.FC<StoryWindowProps> = ({
             width: useSplit ? '66%' : isPortrait ? '100%' : '82%',
             height: isPortrait ? 680 : 660,
             borderRadius: 16,
-            background: '#FFFFFF',
-            border: '1.5px solid #E2E8F0',
-            boxShadow: '0 24px 60px rgba(30,41,59,0.12)',
+            background: isGlass ? 'rgba(255,255,255,0.88)' : '#FFFFFF',
+            backdropFilter: isGlass ? 'blur(20px) saturate(160%)' : undefined,
+            WebkitBackdropFilter: isGlass ? 'blur(20px) saturate(160%)' : undefined,
+            border: isGlass ? '1.5px solid rgba(255,255,255,0.9)' : '1.5px solid #E2E8F0',
+            boxShadow: isGlass
+              ? '0 28px 68px rgba(15,23,42,0.14), inset 0 1px 0 rgba(255,255,255,0.95)'
+              : '0 24px 60px rgba(30,41,59,0.12)',
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
