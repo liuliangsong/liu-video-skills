@@ -4,9 +4,59 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 from pathlib import Path
 from typing import Any
+
+
+TOKEN_RE = re.compile(r"[A-Za-z0-9_.+#-]+|[\u4e00-\u9fff]|[^\s]")
+
+
+def synthesize_word_timings(text: str, start_sec: float, end_sec: float) -> list[dict[str, Any]]:
+    """Generate deterministic proportional word timings when raw ASR words are unavailable."""
+    raw_tokens = TOKEN_RE.findall(text or "")
+    if not raw_tokens:
+        return []
+    span = max(0.05, end_sec - start_sec)
+    weights = [max(1.0, len(tok) * 0.55) if re.match(r"^[A-Za-z0-9_.+#-]+$", tok) else (0.25 if re.match(r"^[，。！？、；：,.!?;:]$", tok) else 1.0) for tok in raw_tokens]
+    total_w = sum(weights) or 1.0
+    words: list[dict[str, Any]] = []
+    cursor = start_sec
+    for tok, w in zip(raw_tokens, weights):
+        dur = span * (w / total_w)
+        w_end = min(end_sec, cursor + dur)
+        words.append(
+            {
+                "word": tok,
+                "start": round(cursor, 3),
+                "end": round(max(cursor + 0.01, w_end), 3),
+            }
+        )
+        cursor = w_end
+    return words
+
+
+def collect_words_in_interval(
+    transcript: dict[str, Any] | None,
+    start_sec: float,
+    end_sec: float,
+    fallback_text: str,
+) -> list[dict[str, Any]]:
+    """Collect word timings across all overlapping transcript segments, with deterministic fallback."""
+    if transcript:
+        hits: list[dict[str, Any]] = []
+        for seg in transcript.get("segments", []):
+            if float(seg.get("end", 0)) < start_sec - 0.05 or float(seg.get("start", 0)) > end_sec + 0.05:
+                continue
+            for w in seg.get("words") or []:
+                ws = float(w.get("start", 0))
+                we = float(w.get("end", 0))
+                if we >= start_sec - 0.04 and ws <= end_sec + 0.04:
+                    hits.append({"word": w["word"], "start": ws, "end": we})
+        if hits:
+            return hits
+    return synthesize_word_timings(fallback_text, start_sec, end_sec)
 
 
 def probe_duration(audio_path: Path) -> float:
@@ -65,6 +115,9 @@ def resolve_keep_items(
             start = max(resolved[-1]["end"], start)
         if end <= start + 0.04:
             continue
+        seg_words = list(item.get("words") or [])
+        if not seg_words:
+            seg_words = collect_words_in_interval(transcript, start, end, str(item.get("text", "")))
         resolved.append(
             {
                 "start": round(start, 4),
@@ -73,7 +126,7 @@ def resolve_keep_items(
                 "raw_end": float(item["end"]),
                 "text": str(item.get("text", "")).strip(),
                 "highlight": list(item.get("highlight", [])),
-                "words": list(item.get("words", [])),
+                "words": seg_words,
             }
         )
     return resolved

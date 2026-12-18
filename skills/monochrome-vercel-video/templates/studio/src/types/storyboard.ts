@@ -47,6 +47,8 @@ export interface ChapterItem {
 
 export interface CameraCue {
   atSec: number;
+  atWord?: string;
+  offsetSec?: number;
   scale: number;
   /** Target horizontal focus center in percentage (0-100, default 50) */
   xPct?: number;
@@ -58,6 +60,8 @@ export interface CameraCue {
 
 export interface VoiceCallout {
   atSec: number;
+  atWord?: string;
+  offsetSec?: number;
   durationSec?: number;
   kind: 'stamp' | 'pill' | 'circle';
   text: string;
@@ -84,10 +88,45 @@ export interface HeroHookProps {
   riveSrc?: string;
 }
 
+export interface ImageCalloutItem {
+  atSec: number;
+  atWord?: string;
+  offsetSec?: number;
+  durationSec?: number;
+  src: string;
+  caption?: string;
+  subcaption?: string;
+  side?: 'left' | 'right' | 'top';
+  arrowToPct?: { x: number; y: number };
+  style?: 'card' | 'badge' | 'sticker';
+  sfx?: 'pop.wav' | 'hit.wav' | 'chime.wav' | 'click.wav';
+}
+
+export interface LogoStripBadge {
+  name: string;
+  iconSrc?: string;
+  accent?: string;
+  atSec?: number;
+  atWord?: string;
+  offsetSec?: number;
+}
+
+export interface LogoStripItem {
+  atSec: number;
+  atWord?: string;
+  offsetSec?: number;
+  durationSec?: number;
+  label?: string;
+  position?: 'top' | 'bottom';
+  items: LogoStripBadge[];
+}
+
 export interface VisualStoryChip {
   label: string;
   sublabel?: string;
   triggerSec?: number;
+  triggerWord?: string;
+  offsetSec?: number;
   tone?: 'accent' | 'alert';
 }
 
@@ -134,6 +173,8 @@ export interface FocusBox {
 
 export interface FocusCue extends FocusBox {
   atSec: number;
+  atWord?: string;
+  offsetSec?: number;
   zoomScale?: number;
   clickRipple?: boolean;
   roughOutline?: boolean;
@@ -283,6 +324,8 @@ export type SceneItem = SceneType & {
   transition?: SceneTransitionKind;
   cameraCues?: CameraCue[];
   callouts?: VoiceCallout[];
+  imageCallouts?: ImageCalloutItem[];
+  logoStrips?: LogoStripItem[];
   takeaway?: string;
   takeawayTag?: string;
   /** Trigger dramatic BGM silence drop + riser + sub_drop impact at scene entry */

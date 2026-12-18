@@ -24,8 +24,8 @@ export const VISION_GLASS = {
     progressTrack: 'rgba(26, 29, 38, 0.08)',
   },
   fonts: {
-    sans: "'Noto Sans SC', 'Source Han Sans CN', 'Alibaba PuHuiTi', 'PingFang SC', 'Microsoft YaHei UI', -apple-system, BlinkMacSystemFont, sans-serif",
-    mono: "'JetBrains Mono', 'SFMono-Regular', Consolas, monospace",
+    sans: "'Alibaba PuHuiTi Studio', 'Noto Sans SC', 'Source Han Sans CN', 'Alibaba PuHuiTi', 'PingFang SC', 'Microsoft YaHei UI', -apple-system, BlinkMacSystemFont, sans-serif",
+    mono: "'JetBrains Mono Studio', 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace",
   },
   spring: {
     smooth: { damping: 18, stiffness: 120, mass: 0.9 },

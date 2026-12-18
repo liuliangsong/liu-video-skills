@@ -4,6 +4,8 @@ import { CaptionItem, SubtitleStyleMode } from '../types/storyboard';
 import { VISION_GLASS } from '../theme/visionGlass';
 import { useTheme } from '../theme/ThemeContext';
 import { HEADLINE_FONT_STACKS } from '../theme/themes';
+import { MOTION_RECIPES } from '../theme/motionRecipes';
+import { buildTimedCaptionTokens, TimedCaptionToken } from '../utils/captions';
 
 interface SubtitleBarProps {
   captions: CaptionItem[];
@@ -27,6 +29,98 @@ function getHighContrastHighlightColor(themeId: string, styleMode: SubtitleStyle
     }
   }
   return fallback;
+}
+
+function renderKaraokeTokens(
+  tokens: TimedCaptionToken[],
+  fullText: string,
+  currentMs: number,
+  fps: number,
+  accentColor: string,
+  baseColor: string,
+  minimalMode: boolean,
+): React.ReactNode {
+  const needsSpaceAfter = (idx: number): boolean => {
+    if (idx >= tokens.length - 1) return false;
+    const cur = tokens[idx].text;
+    const nxt = tokens[idx + 1].text;
+    if (/\s$/.test(cur) || /^\s/.test(nxt)) return false;
+    return fullText.includes(`${cur.trim()} ${nxt.trim()}`);
+  };
+
+  return tokens.map((tok, idx) => {
+    const isActive = currentMs >= tok.fromMs && currentMs <= tok.toMs;
+    const isSpoken = currentMs > tok.toMs;
+    const tokenStartFrame = (tok.fromMs / 1000) * fps;
+    const currentFrameFloat = (currentMs / 1000) * fps;
+    const activePop = isActive
+      ? spring({
+          frame: Math.max(0, currentFrameFloat - tokenStartFrame),
+          fps,
+          config: MOTION_RECIPES.karaokeWordPop.config,
+        })
+      : 0;
+    const scale = isActive ? interpolate(activePop, [0, 1], [1.0, 1.07]) : 1;
+
+    if (minimalMode && (isActive || tok.isHighlight)) {
+      return (
+        <React.Fragment key={idx}>
+          <span
+            style={{
+              display: 'inline-block',
+              padding: isActive ? '1px 8px' : '1px 6px',
+              margin: '0 2px',
+              borderRadius: 8,
+              background: isActive ? accentColor : 'transparent',
+              color: isActive ? '#FFFFFF' : accentColor,
+              fontWeight: 800,
+              transform: `scale(${scale.toFixed(4)})`,
+              transformOrigin: 'center bottom',
+            }}
+          >
+            {tok.text}
+          </span>
+          {needsSpaceAfter(idx) ? ' ' : null}
+        </React.Fragment>
+      );
+    }
+
+    const color = isActive || tok.isHighlight ? accentColor : baseColor;
+    const opacity = isActive || isSpoken || tok.isHighlight ? 1 : 0.72;
+
+    return (
+      <React.Fragment key={idx}>
+        <span
+          style={{
+            position: 'relative',
+            display: 'inline-block',
+            color,
+            opacity,
+            fontWeight: isActive || tok.isHighlight ? 800 : 700,
+            transform: isActive ? `translateY(-1.5px) scale(${scale.toFixed(4)})` : undefined,
+            transformOrigin: 'center bottom',
+          }}
+        >
+          {tok.text}
+          {isActive && (
+            <span
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                bottom: -2,
+                height: 3,
+                borderRadius: 99,
+                background: accentColor,
+                opacity: 0.9,
+              }}
+            />
+          )}
+        </span>
+        {needsSpaceAfter(idx) ? ' ' : null}
+      </React.Fragment>
+    );
+  });
 }
 
 function renderCleanHighlights(
@@ -127,6 +221,8 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({
   const subChrome = theme.styleProfile.subtitleChrome;
   const highlightColor = getHighContrastHighlightColor(theme.id, styleMode, theme.accent);
   const subFont = HEADLINE_FONT_STACKS[theme.styleProfile.headlineFont];
+  const currentMs = currentSec * 1000;
+  const timedTokens = buildTimedCaptionTokens(active);
 
   if (styleMode === 'minimal') {
     return (
@@ -156,7 +252,9 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({
             opacity: interpolate(enter, [0, 1], [0, 1]),
           }}
         >
-          {renderCleanHighlights(active.text, active.highlight, highlightColor, underlineProgress, true)}
+          {timedTokens.length > 0
+            ? renderKaraokeTokens(timedTokens, active.text, currentMs, fps, highlightColor, theme.inkPrimary, true)
+            : renderCleanHighlights(active.text, active.highlight, highlightColor, underlineProgress, true)}
         </div>
       </div>
     );
@@ -243,14 +341,24 @@ export const SubtitleBar: React.FC<SubtitleBarProps> = ({
               {theme.id === 'monochrome-vercel' ? '//' : '>_'}
             </span>
           )}
-          {renderCleanHighlights(
-            active.text,
-            active.highlight,
-            isDarkPill ? highlightColor : effectiveHighlight,
-            underlineProgress,
-            false,
-            kwPopScale,
-          )}
+          {timedTokens.length > 0
+            ? renderKaraokeTokens(
+                timedTokens,
+                active.text,
+                currentMs,
+                fps,
+                isDarkPill ? highlightColor : effectiveHighlight,
+                boxInk,
+                false,
+              )
+            : renderCleanHighlights(
+                active.text,
+                active.highlight,
+                isDarkPill ? highlightColor : effectiveHighlight,
+                underlineProgress,
+                false,
+                kwPopScale,
+              )}
         </div>
     </div>
   );

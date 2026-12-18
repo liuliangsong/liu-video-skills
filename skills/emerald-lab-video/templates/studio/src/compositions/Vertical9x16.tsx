@@ -1,5 +1,6 @@
 import React from 'react';
-import { AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { Audio } from '@remotion/media';
 import { StoryboardData } from '../types/storyboard';
 import { ThemeProvider, useTheme } from '../theme/ThemeContext';
 import { SpatialBackground } from '../components/SpatialBackground';

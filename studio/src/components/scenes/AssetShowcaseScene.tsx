@@ -1,5 +1,6 @@
 import React from 'react';
-import { AbsoluteFill, Easing, Img, Video, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Easing, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { Video } from '@remotion/media';
 import { evolvePath } from '@remotion/paths';
 import { AssetShowcaseProps, FocusCue } from '../../types/storyboard';
 import { VISION_GLASS } from '../../theme/visionGlass';

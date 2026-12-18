@@ -13,6 +13,8 @@ DOCS_DIR = REPO_ROOT / "docs"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(PIPELINE_DIR))
 import cut_audio  # noqa: E402
+import detect_retakes  # noqa: E402
+import resolve_anchors  # noqa: E402
 import setup_env  # noqa: E402
 
 EXPECTED_SKILLS = {
@@ -46,12 +48,22 @@ class TemplatesRepoTests(unittest.TestCase):
             for rel in [
                 "scripts/setup_env.py",
                 "scripts/transcribe.py",
+                "scripts/detect_retakes.py",
                 "scripts/cut_audio.py",
+                "scripts/fetch_assets.py",
+                "scripts/resolve_anchors.py",
+                "scripts/gen_image_comfyui.py",
                 "scripts/requirements.txt",
                 "references/design-tokens.md",
                 "references/storyboard-schema.md",
+                "references/motion-recipes.md",
                 "templates/studio/package.json",
                 "templates/studio/src/Root.tsx",
+                "templates/studio/src/types/storyboardSchema.ts",
+                "templates/studio/src/theme/fonts.ts",
+                "templates/studio/src/theme/motionRecipes.ts",
+                "templates/studio/src/components/ImageCalloutOverlay.tsx",
+                "templates/studio/src/components/LogoStripOverlay.tsx",
             ]:
                 p = s_dir / rel
                 self.assertTrue(p.is_file(), f"Missing {rel} in {slug}")
@@ -94,12 +106,20 @@ class TemplatesRepoTests(unittest.TestCase):
             self.assertIn(f"'{theme_id}'", themes_ts)
 
         pkg = json.loads((STUDIO_DIR / "package.json").read_text(encoding="utf-8"))
-        for dep in ["@remotion/lottie", "@remotion/light-leaks", "@remotion/three", "@remotion/rive", "roughjs", "matter-js"]:
-            self.assertIn(dep, pkg.get("dependencies", {}))
+        deps = pkg.get("dependencies", {})
+        for dep in [
+            "@remotion/lottie", "@remotion/light-leaks", "@remotion/three", "@remotion/rive",
+            "@remotion/media", "@remotion/fonts", "@remotion/captions", "roughjs", "matter-js", "zod",
+        ]:
+            self.assertIn(dep, deps)
+        remotion_versions = {v for k, v in deps.items() if k == "remotion" or k.startswith("@remotion/")}
+        self.assertEqual(len(remotion_versions), 1, f"All @remotion packages must share one locked version, got {remotion_versions}")
         for rel_v7 in [
             "src/components/LottieBadge.tsx",
             "src/components/VoiceVisualizer.tsx",
             "src/components/VoiceCalloutOverlay.tsx",
+            "src/components/ImageCalloutOverlay.tsx",
+            "src/components/LogoStripOverlay.tsx",
             "src/components/SceneTimingContext.tsx",
             "src/components/SceneSurfaceBackdrop.tsx",
             "src/components/RoughAnnotation.tsx",
@@ -110,6 +130,9 @@ class TemplatesRepoTests(unittest.TestCase):
             "src/components/DepthParallaxPlate.tsx",
             "src/components/RiveBadge.tsx",
             "src/components/CinematicAudioLayer.tsx",
+            "src/theme/fonts.ts",
+            "src/theme/motionRecipes.ts",
+            "src/types/storyboardSchema.ts",
             "src/utils/transitions.tsx",
             "src/components/scenes/CardCarouselScene.tsx",
             "src/components/scenes/VisualStoryScene.tsx",
@@ -122,7 +145,10 @@ class TemplatesRepoTests(unittest.TestCase):
             "public/sfx/typing_mech.wav",
         ]:
             self.assertTrue((STUDIO_DIR / rel_v7).is_file(), f"Missing 7.0/8.0 artifact: {rel_v7}")
-        for script_name in ["record_browser.py", "capture_window.py", "gen_depth.py", "gen_blender_3d.py", "export_nle.py"]:
+        for tsx_rel in ["src/compositions/Master16x9.tsx", "src/compositions/Vertical9x16.tsx", "src/components/CinematicAudioLayer.tsx", "src/components/SfxAudio.tsx"]:
+            txt = (STUDIO_DIR / tsx_rel).read_text(encoding="utf-8")
+            self.assertIn("@remotion/media", txt, f"{tsx_rel} should import Audio/Video from @remotion/media")
+        for script_name in ["record_browser.py", "capture_window.py", "gen_depth.py", "gen_blender_3d.py", "gen_image_comfyui.py", "fetch_assets.py", "resolve_anchors.py", "detect_retakes.py", "export_nle.py"]:
             self.assertTrue((PIPELINE_DIR / script_name).is_file(), f"Missing pipeline script: {script_name}")
 
         demo = json.loads((STUDIO_DIR / "src" / "data" / "demo-storyboard.json").read_text(encoding="utf-8"))
@@ -156,10 +182,49 @@ class TemplatesRepoTests(unittest.TestCase):
         edl = {"keep_segment_ids": [1, 2]}
         segs = cut_audio.resolve_keep_items(edl, transcript, duration=5.0, pad_sec=0.05)
         self.assertEqual(len(segs), 2)
+        self.assertGreater(len(segs[0]["words"]), 0, "cut_audio should synthesize/populate word timings")
         flt, timeline = cut_audio.build_ffmpeg_filter(segs, crossfade_sec=0.02, denoise=True)
         self.assertIn("acrossfade", flt)
         self.assertIn("loudnorm", flt)
         self.assertEqual(len(timeline), 2)
+
+    def test_detect_retakes_and_resolve_anchors(self) -> None:
+        mock_transcript = {
+            "source": "demo.wav",
+            "segments": [
+                {"id": 0, "start": 0.0, "end": 1.8, "text": "这句话删掉。", "words": []},
+                {"id": 1, "start": 2.0, "end": 4.0, "text": "这是测试第一句。", "words": []},
+                {"id": 2, "start": 4.2, "end": 6.4, "text": "这是测试第一句加强版。", "words": []},
+            ],
+        }
+        edl, decisions = detect_retakes.analyze_transcript(mock_transcript)
+        self.assertEqual(decisions[0]["action"], "drop_delete_cue")
+        self.assertEqual(decisions[1]["action"], "drop_retake")
+        self.assertEqual(edl["summary"]["kept_segments"], 1)
+
+        sb = {
+            "scenes": [
+                {
+                    "id": "s1",
+                    "startSec": 0.0,
+                    "endSec": 5.0,
+                    "imageCallouts": [{"atSec": 0.0, "atWord": "WorkBuddy", "src": "x.png"}],
+                }
+            ]
+        }
+        caps = [
+            {
+                "startSec": 0.0,
+                "endSec": 4.0,
+                "text": "打开WorkBuddy工具",
+                "words": [
+                    {"word": "打开", "startSec": 0.2, "endSec": 0.6},
+                    {"word": "WorkBuddy", "startSec": 1.35, "endSec": 1.9},
+                ],
+            }
+        ]
+        out = resolve_anchors.resolve_storyboard_anchors(sb, caps)
+        self.assertAlmostEqual(out["scenes"][0]["imageCallouts"][0]["atSec"], 1.35, places=2)
 
 
 if __name__ == "__main__":

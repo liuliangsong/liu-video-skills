@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Audio, interpolate, staticFile, useVideoConfig } from 'remotion';
+import { interpolate, staticFile, useVideoConfig } from 'remotion';
+import { Audio } from '@remotion/media';
 import { AudioBeatCue, SceneItem } from '../types/storyboard';
 import { SfxAudio } from './SfxAudio';
 

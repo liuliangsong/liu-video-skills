@@ -49,9 +49,9 @@ export interface ThemeStyleProfile {
 }
 
 export const HEADLINE_FONT_STACKS: Record<HeadlineFont, string> = {
-  sans: '"SF Pro Display", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
-  serif: '"Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif',
-  mono: '"JetBrains Mono", "Fira Code", "Cascadia Mono", "SFMono-Regular", Consolas, monospace',
+  sans: '"Alibaba PuHuiTi Studio", "SF Pro Display", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
+  serif: '"Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "Alibaba PuHuiTi Studio", Georgia, serif',
+  mono: '"JetBrains Mono Studio", "JetBrains Mono", "Fira Code", "Cascadia Mono", Consolas, monospace',
 };
 
 export interface ThemeConfig {

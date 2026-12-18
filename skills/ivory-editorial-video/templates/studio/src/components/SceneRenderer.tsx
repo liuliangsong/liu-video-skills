@@ -14,6 +14,8 @@ import { SceneTimingProvider } from './SceneTimingContext';
 import { CameraRig } from './CameraRig';
 import { SfxAudio } from './SfxAudio';
 import { VoiceCalloutOverlay } from './VoiceCalloutOverlay';
+import { ImageCalloutOverlay } from './ImageCalloutOverlay';
+import { LogoStripOverlay } from './LogoStripOverlay';
 import { matchZoom, whipPan, zoomWhip } from '../utils/transitions';
 import { HeroHookScene } from './scenes/HeroHookScene';
 import { VisualStoryScene } from './scenes/VisualStoryScene';
@@ -178,6 +180,14 @@ export const SceneRenderer: React.FC<{ scenes: SceneItem[] }> = ({ scenes }) => 
                   </CameraRig>
                   <VoiceCalloutOverlay
                     callouts={scene.callouts}
+                    sceneStartSec={scene.startSec}
+                  />
+                  <ImageCalloutOverlay
+                    callouts={scene.imageCallouts}
+                    sceneStartSec={scene.startSec}
+                  />
+                  <LogoStripOverlay
+                    strips={scene.logoStrips}
                     sceneStartSec={scene.startSec}
                   />
                 </SceneTimingProvider>

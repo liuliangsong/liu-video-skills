@@ -2,9 +2,13 @@ import React from 'react';
 import { Composition, Still } from 'remotion';
 import demoStoryboard from './data/demo-storyboard.json';
 import { StoryboardData } from './types/storyboard';
+import { CompositionPropsSchema } from './types/storyboardSchema';
+import { loadStudioFonts } from './theme/fonts';
 import { Master16x9 } from './compositions/Master16x9';
 import { Vertical9x16 } from './compositions/Vertical9x16';
 import { Cover3x4 } from './compositions/Cover3x4';
+
+loadStudioFonts();
 
 const data = demoStoryboard as StoryboardData;
 const fps = data.meta.fps || 30;
@@ -25,6 +29,7 @@ export const RemotionRoot: React.FC = () => {
         fps={fps}
         width={1920}
         height={1080}
+        schema={CompositionPropsSchema}
         defaultProps={{ data }}
         calculateMetadata={({ props }) => {
           const d = props.data;
@@ -44,6 +49,7 @@ export const RemotionRoot: React.FC = () => {
         fps={fps}
         width={1080}
         height={1920}
+        schema={CompositionPropsSchema}
         defaultProps={{ data }}
         calculateMetadata={({ props }) => {
           const d = props.data;
@@ -61,6 +67,7 @@ export const RemotionRoot: React.FC = () => {
         component={Cover3x4}
         width={1080}
         height={1440}
+        schema={CompositionPropsSchema}
         defaultProps={{ data }}
       />
     </>

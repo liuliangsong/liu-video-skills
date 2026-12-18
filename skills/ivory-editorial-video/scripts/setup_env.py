@@ -334,6 +334,17 @@ def install_environment(workspace: Path, device_pref: str = "auto", mirror: str 
     if gen_sfx_script.is_file() and (not (sfx_dir / "whoosh.wav").is_file() or not (sfx_dir / "riser.wav").is_file()):
         run_stream([str(venv_py), str(gen_sfx_script), "--out", str(sfx_dir)])
 
+    fonts_dir = studio_dir / "public" / "fonts"
+    fonts_dir.mkdir(parents=True, exist_ok=True)
+    if os.name == "nt" and not (fonts_dir / "Alibaba-PuHuiTi-Regular.otf").is_file():
+        for cand in [
+            Path("C:/Windows/Fonts/Alibaba-PuHuiTi-Regular.otf"),
+            Path("C:/Windows/Fonts/NotoSansSC-VF.ttf"),
+        ]:
+            if cand.is_file():
+                shutil.copy2(cand, fonts_dir / cand.name)
+                break
+
     return detect_environment(ws, device_pref=device_pref)
 
 

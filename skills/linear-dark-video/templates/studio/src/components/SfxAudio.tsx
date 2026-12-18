@@ -1,5 +1,6 @@
 import React from 'react';
-import { Audio, Sequence, staticFile, useVideoConfig } from 'remotion';
+import { Sequence, staticFile, useVideoConfig } from 'remotion';
+import { Audio } from '@remotion/media';
 import { useSfxEnabled } from '../theme/ThemeContext';
 
 export type SfxName =
